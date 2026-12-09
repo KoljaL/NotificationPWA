@@ -1,1 +1,18 @@
 .vscode/sftp.json
+
+# Lokale Umgebungsvariablen
+.env
+.env.*
+!.env.example
+
+# SQLite-Laufzeitdaten
+app/data.sqlite/*.sqlite
+app/data.sqlite/*.sqlite-*
+app/data.sqlite/*.db
+app/data.sqlite/*.db-*
+
+# Betriebssystem- und temporäre Dateien
+.DS_Store
+*.log
+*~
+*.swp
