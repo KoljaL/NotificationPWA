@@ -1,0 +1,272 @@
+# Konzept: Zeitgesteuerte Push-Erinnerungen als PWA
+
+## 1. Ziel
+
+Dieses Proof of Concept (PoC) ist eine plattformübergreifende PWA, die
+den Nutzer mit zufällig über einen gewählten Zeitraum verteilten
+Web-Push-Nachrichten an die Bearbeitung eines Formulars erinnert.
+Besonders auf die Nutzung auf Smartphones (Android/iOS) mit den gängigen Browsern (Firefox, Chorme, Safari) ausgelegt.
+
+Der Nutzer legt fest:
+
+- Start- und Endzeit,
+- gewünschte Anzahl Erinnerungen pro Tag,
+- optionalen Mindestabstand,
+- IANA-Zeitzone.
+
+Das Backend berechnet und versendet neutrale Push-Signale. Alle
+Formulardaten bleiben lokal in IndexedDB.
+
+## 2. PoC-Grenzen
+
+- kein Benutzerkonto oder Passwort,
+- keine Formular-Synchronisierung,
+- eine PushSubscription je Gerät,
+- SQLite,
+- PHP auf ALL-INKL,
+- Web-Cron alle ein bis fünf Minuten.
+
+## 3. Architektur
+
+### PWA
+
+Die PWA verwaltet:
+
+- eine stabile, beim ersten Start erzeugte Geräte-ID,
+- ein zufälliges Geräte-Secret,
+- die PushSubscription,
+- die Einstellungen,
+- die lokalen Formulardaten.
+
+Das Geräte-Secret wird lokal gespeichert und bei API-Aufrufen als
+Bearer-Token verwendet. Es schützt den PoC-Gerätedatensatz vor einfachen
+unbefugten Änderungen.
+
+### Service Worker
+
+Der Service Worker:
+
+- empfängt Push-Nachrichten,
+- zeigt eine neutrale Benachrichtigung,
+- fokussiert ein bestehendes PWA-Fenster oder öffnet die PWA,
+- navigiert nur zur Formularansicht, wenn ein laufender Entwurf nicht
+  ersetzt wird.
+
+### Backend
+
+Das Backend verwaltet Geräte, Einstellungen, geplante Trigger und
+Push-Versand. Es erhält keine Formularinhalte oder Bearbeitungsstände.
+
+## 4. Datenmodell
+
+### `devices`
+
+- `device_id`
+- `device_secret_hash`
+- `endpoint`
+- `p256dh`
+- `auth`
+- `start_minute`
+- `end_minute`
+- `daily_count`
+- `min_gap_minutes`
+- `timezone`
+- `updated_at`
+
+### `triggers`
+
+- `id`
+- `device_id`
+- `scheduled_at` als UTC-Zeitpunkt
+- `status`: `pending`, `sending`, `sent`, `failed` oder `skipped`
+- `attempt_count`
+- `last_error`
+
+Die Geräte-ID bleibt bei Änderungen der PushSubscription unverändert.
+Eine erneuerte Subscription aktualisiert denselben Datensatz.
+
+## 5. API
+
+### `PUT /api/device`
+
+Registriert oder aktualisiert ein Gerät. Die PWA sendet:
+
+- Geräte-ID und Geräte-Secret,
+- Subscription mit `endpoint`, `p256dh` und `auth`,
+- Start- und Endzeit,
+- gewünschte Anzahl,
+- Mindestabstand,
+- IANA-Zeitzone.
+
+Das Backend prüft das Secret und antwortet mit der gespeicherten
+Konfiguration und der tatsächlich geplanten Anzahl.
+
+Bei falscher Geräte-ID oder Secret wird `401` zurückgegeben.
+
+Bei einer Konfigurationsänderung werden noch offene Trigger des
+laufenden lokalen Tages verworfen und neu geplant. Bereits versendete
+Trigger werden nicht zurückgerufen oder verändert.
+
+### `DELETE /api/device`
+
+Löscht bei gültigem Geräte-Secret:
+
+- den Gerätedatensatz,
+- alle zukünftigen Trigger,
+- die Zuordnung zur PushSubscription.
+
+Die PWA meldet die lokale Subscription nach Möglichkeit beim
+Push-Dienst ab.
+
+Es werden keine separaten Endpunkte für Subscription- oder
+Zeitzonenänderungen benötigt. Jede Änderung verwendet `PUT /api/device`
+mit der vollständigen aktuellen Konfiguration.
+
+## 6. Push-Berechtigung
+
+Die Berechtigungsabfrage erfolgt ausschließlich nach einer bewussten
+Nutzeraktion.
+
+Die PWA prüft vor der Aktivierung:
+
+- Service Worker,
+- Push API,
+- PushManager,
+- Notification API,
+- Installationsmodus.
+
+Auf iOS/iPadOS ab Version 16.4 muss die PWA zum Home-Bildschirm
+hinzugefügt worden sein.
+
+Nicht unterstützte Plattformen erhalten eine verständliche Nachricht.
+Die lokale Formularfunktion bleibt davon unberührt.
+
+## 7. Zeitplanung
+
+Für den PoC wird ein Jitter-Slot-Verfahren verwendet:
+
+1. Das Zeitfenster wird in so viele gleich große Slots geteilt, wie
+   Erinnerungen gewünscht sind.
+2. In jedem Slot wird ein zufälliger Zeitpunkt bestimmt.
+3. Die Zeiten werden sortiert.
+4. Lokale Zeitpunkte werden in UTC umgerechnet und gespeichert.
+
+Beispiel: 08:00 bis 20:00 Uhr und sechs Erinnerungen ergeben sechs
+zweistündige Slots.
+
+### Mindestabstand
+
+Der Mindestabstand ist optional. Wenn Anzahl und Mindestabstand nicht in
+das Zeitfenster passen, begrenzt das Backend die Anzahl auf den maximal
+möglichen Wert und meldet diesen als `planned_count`.
+
+Gewünschte Anzahl und tatsächliche geplante Anzahl bleiben getrennt.
+
+### Zeitfenster über Mitternacht
+
+Wenn Endzeit kleiner oder gleich Startzeit ist, liegt das Ende am
+folgenden Kalendertag.
+
+### Sommer-/Winterzeit
+
+Die Berechnung verwendet IANA-Zeitzonen und keine festen UTC-Offsets.
+
+Für den PoC gilt:
+
+- nicht existierende lokale Zeiten werden zur nächsten gültigen Zeit
+  verschoben,
+- doppelt vorkommende lokale Zeiten werden der ersten gültigen Zeit
+  zugeordnet,
+- Fehler werden nicht geplant.
+
+## 8. Scheduler
+
+Ein Web-Cron ruft den Scheduler mindestens alle fünf Minuten auf.
+
+Für fällige Trigger gilt:
+
+1. Status auf `sending` setzen,
+2. Push mit VAPID versenden,
+3. erfolgreiche Annahme als `sent` dokumentieren,
+4. temporäre Fehler als `failed` behandeln,
+5. veraltete Trigger als `skipped` behandeln,
+6. bei `404` oder `410` Gerät und Trigger löschen.
+
+Die Zustellung soll maximal fünf Minuten verspätet erfolgen. Eine
+sekundengenaue oder Exactly-once-Zustellung ist nicht möglich.
+
+Sind mehrere Trigger eines Geräts gleichzeitig verfallen, wird pro
+Cron-Lauf höchstens einer versendet. Die übrigen werden verworfen.
+Verpasste Erinnerungen werden nicht nachträglich gesammelt.
+
+## 9. Fehlerbehandlung
+
+| Push-Antwort | Verhalten                            |
+| ------------ | ------------------------------------ |
+| `404`, `410` | Subscription und Gerät löschen       |
+| `400`        | Konfiguration oder Payload prüfen    |
+| `401`, `403` | VAPID-Konfiguration prüfen           |
+| `429`        | Kurz warten und begrenzt wiederholen |
+| `500`, `503` | Begrenzte Wiederholungsversuche      |
+
+Andere Fehler führen nicht automatisch zur Löschung der Subscription.
+
+Parallel laufende Cron-Jobs verwenden den Status `sending`, um denselben
+Trigger nicht mehrfach zu übernehmen.
+
+## 10. Datenschutz
+
+Lokal gespeichert werden:
+
+- Formularinhalte,
+- Nutzereingaben,
+- Geräte-ID,
+- Geräte-Secret,
+- Einstellungen,
+- Anwendungszustand.
+
+Auf dem Backend werden gespeichert:
+
+- Geräte-ID und gehashtes Geräte-Secret,
+- PushSubscription,
+- Zeitfenster,
+- Zeitzone,
+- gewünschte und geplante Anzahl,
+- UTC-Zeitpunkte,
+- technische Versandstatuswerte.
+
+Push-Endpoints, Verschlüsselungsschlüssel und Geräte-Secrets dürfen nicht
+öffentlich oder unverschlüsselt gespeichert werden.
+
+Die Datenbankdatei und PHP-Konfiguration dürfen nicht direkt über HTTP
+zugänglich sein. Kommunikation erfolgt nur über HTTPS.
+
+## 11. ALL-INKL-Implementierung
+
+Einfach strukturierter Backend-Aufbau:
+
+- `/api.php` für die PWA-Schnittstelle,
+- `/send.php` für den Scheduler,
+- `/config.php`,
+- `/vendor/` für die PHP-Web-Push-Bibliothek,
+- `/data.sqlite/` als Datenbank
+
+SQLite verwendet WAL-Modus und Busy Timeout. Der Web-Cron läuft alle ein
+bis fünf Minuten.
+
+Für den PoC sind keine Queue, kein Broker und kein zusätzlicher
+Benutzerdienst erforderlich.
+
+## 12. Wartung und Löschung
+
+Beim Deaktivieren der Erinnerungen löscht die PWA:
+
+1. das Gerät über `DELETE /api/device`,
+2. die lokale Subscription nach Möglichkeit,
+3. die lokale Benachrichtigungskonfiguration.
+
+Verwaiste Geräte können optional nach 30 Tagen Inaktivität entfernt
+werden.
+
+Logs dürfen keine Push-Endpoints, Verschlüsselungsschlüssel,
+Geräte-Secrets oder Formularinhalte enthalten.
