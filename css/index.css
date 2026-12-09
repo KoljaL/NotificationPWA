@@ -1,7 +1,7 @@
 :root {
   color: #0f172a;
   background: #f7f8fa;
-  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -130,8 +130,8 @@ svg { display: block; }
 .type-medium { font-weight: 500; }
 .type-semibold { font-weight: 600; }
 .type-bold { font-weight: 700; }
-.type-mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
-.type-sans { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.type-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+.type-sans { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
 .type-tight { letter-spacing: -0.025em; }
 .type-relaxed { line-height: 1.625; }
 .type-tabular { font-variant-numeric: tabular-nums; }
