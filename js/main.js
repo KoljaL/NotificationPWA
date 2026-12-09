@@ -707,7 +707,7 @@ function render() {
     <div class="page-min-height layout-flex layout-column">
       <header class="position-sticky position-top-zero layer-header header-height md-nav-height surface-header backdrop-medium border-bottom border-light">
         <div class="layout-wide layout-centered height-full space-x-four sm-space-x-six layout-flex align-center justify-between layout-gap-eight">
-          <a href="/" data-action="go-form" class="type-large type-bold type-tight text-heading text-nowrap no-shrink">ImpulsLog</a>
+          <a href="./" data-action="go-form" class="type-large type-bold type-tight text-heading text-nowrap no-shrink">ImpulsLog</a>
           <nav class="hidden md-layout-flex align-center layout-gap-six" aria-label="Hauptnavigation">
             ${desktopNavHtml}
           </nav>
@@ -1072,7 +1072,7 @@ async function bootstrap() {
   const params = new URLSearchParams(window.location.search);
   if (params.get('from') === 'push') {
     handlePushOpenForm();
-    window.history.replaceState({}, '', '/');
+    window.history.replaceState({}, '', new URL('../', import.meta.url));
   }
 
   // Sync trigger list from server if push is enabled and subscription exists

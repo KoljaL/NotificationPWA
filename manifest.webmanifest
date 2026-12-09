@@ -1,29 +1,29 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "ImpulsLog – Push-Erinnerungen",
   "short_name": "ImpulsLog",
   "description": "Datenschutzfreundliche PWA für zufällig im Tagesfenster verteilte Web-Push-Erinnerungen und lokale Formularerfassung in IndexedDB.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
   "theme_color": "#0F172A",
   "background_color": "#F7F8FA",
   "icons": [
     {
-      "src": "/img/pwa-192x192.png",
+      "src": "./img/pwa-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/img/pwa-512x512.png",
+      "src": "./img/pwa-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/img/pwa-maskable-512x512.png",
+      "src": "./img/pwa-maskable-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

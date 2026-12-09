@@ -1,3 +1,5 @@
+const apiUrl = (path) => new URL(`../api/${path}`, import.meta.url);
+
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -78,7 +80,7 @@ export async function getActivePushSubscription() {
 }
 
 async function fetchVapidPublicKey() {
-  const res = await fetch('/api/vapid-public-key');
+  const res = await fetch(apiUrl('vapid-public-key'));
   if (!res.ok) {
     throw new Error('VAPID-Schlüssel konnte nicht vom Server geladen werden.');
   }
@@ -122,7 +124,7 @@ export async function ensurePushSubscription() {
 }
 
 export async function syncDeviceWithServer(identity, config, subscriptionJson) {
-  const res = await fetch('/api/device', {
+  const res = await fetch(apiUrl('device'), {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
@@ -147,7 +149,7 @@ export async function syncDeviceWithServer(identity, config, subscriptionJson) {
 }
 
 export async function fetchDeviceTriggers(identity) {
-  const res = await fetch('/api/device/triggers', {
+  const res = await fetch(apiUrl('device/triggers'), {
     headers: {
       Authorization: `Bearer ${identity.device_secret}`,
       'X-Device-Id': identity.device_id,
@@ -166,7 +168,7 @@ export async function fetchDeviceTriggers(identity) {
 }
 
 export async function deleteDeviceFromServer(identity) {
-  const res = await fetch('/api/device', {
+  const res = await fetch(apiUrl('device'), {
     method: 'DELETE',
     headers: {
       'Content-Type': 'application/json',
@@ -189,7 +191,7 @@ export async function deleteDeviceFromServer(identity) {
 }
 
 export async function fetchSchedulePreview(config) {
-  const res = await fetch('/api/schedule-preview', {
+  const res = await fetch(apiUrl('schedule-preview'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -208,7 +210,7 @@ export async function fetchSchedulePreview(config) {
 }
 
 export async function sendTestPush(identity) {
-  const res = await fetch('/api/device/test-push', {
+  const res = await fetch(apiUrl('device/test-push'), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

@@ -84,8 +84,11 @@ function fetch_device_triggers(PDO $pdo, string $deviceId): array
 
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 $uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-$route = preg_replace('#^/api\.php#', '', $uriPath);
-$route = preg_replace('#^/api#', '', (string) $route);
+$scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+$apiBase = str_ends_with($scriptName, '/api/api.php')
+    ? substr($scriptName, 0, -strlen('/api/api.php'))
+    : '';
+$route = preg_replace('#^' . preg_quote($apiBase, '#') . '/api(?:\.php)?(?=/|$)#', '', $uriPath);
 $route = '/' . ltrim((string) $route, '/');
 
 try {
@@ -375,7 +378,7 @@ try {
             'title' => 'Kurze Erinnerung',
             'body' => 'Zeit für einen kurzen Eintrag in deinem Formular.',
             'tag' => 'impulslog-reminder',
-            'url' => '/?from=push',
+            'url' => '?from=push',
         ], JSON_UNESCAPED_UNICODE);
 
         $report = $webPush->sendOneNotification($subscription, $payload ?: '', ['TTL' => 300]);

@@ -83,7 +83,7 @@ $payload = json_encode([
     'title' => 'Kurze Erinnerung',
     'body' => 'Zeit für einen kurzen Eintrag in deinem Formular.',
     'tag' => 'impulslog-reminder',
-    'url' => '/?from=push',
+    'url' => '?from=push',
 ], JSON_UNESCAPED_UNICODE);
 
 $skipStmt = $pdo->prepare("UPDATE triggers SET status = 'skipped', last_error = :err WHERE id = :id AND status = 'pending'");

@@ -74,7 +74,7 @@ export function initPwaLifecycle(onPushOpenForm) {
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker
-      .register('/sw.js', { scope: '/' })
+      .register(new URL('../sw.js', import.meta.url))
       .catch((err) => {
         console.warn('Service Worker Registrierung fehlgeschlagen:', err);
       });

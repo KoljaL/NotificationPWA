@@ -1,15 +1,16 @@
-const CACHE_PREFIX = 'impulslog-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v1`;
+const APP_URL = self.registration.scope;
+const CACHE_PREFIX = `impulslog-shell-${encodeURIComponent(APP_URL)}-`;
+const CACHE_NAME = `${CACHE_PREFIX}v2`;
 const SHELL_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/img/icon.svg',
-  '/img/pwa-192x192.png',
-  '/img/pwa-512x512.png',
-  '/img/pwa-maskable-512x512.png',
-  '/img/apple-touch-icon.png',
-];
+  './',
+  'index.html',
+  'manifest.webmanifest',
+  'img/icon.svg',
+  'img/pwa-192x192.png',
+  'img/pwa-512x512.png',
+  'img/pwa-maskable-512x512.png',
+  'img/apple-touch-icon.png',
+].map((path) => new URL(path, APP_URL).href);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -40,17 +41,17 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/')) return;
+  if (url.pathname.startsWith(new URL('api/', APP_URL).pathname)) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
           const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/', clone)).catch(() => undefined);
+          caches.open(CACHE_NAME).then((cache) => cache.put(APP_URL, clone)).catch(() => undefined);
           return response;
         })
-        .catch(() => caches.match('/') || caches.match('/index.html'))
+        .catch(async () => (await caches.match(APP_URL)) || caches.match(new URL('index.html', APP_URL).href))
     );
     return;
   }
@@ -86,14 +87,14 @@ self.addEventListener('push', (event) => {
   const title = payload.title || 'Kurze Erinnerung';
   const body = payload.body || 'Zeit für einen kurzen Eintrag in deinem Formular.';
   const tag = payload.tag || 'impulslog-reminder';
-  const url = payload.url || '/?from=push';
+  const url = new URL(payload.url || '?from=push', APP_URL).href;
 
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
       tag,
-      icon: '/img/pwa-192x192.png',
-      badge: '/img/pwa-192x192.png',
+      icon: new URL('img/pwa-192x192.png', APP_URL).href,
+      badge: new URL('img/pwa-192x192.png', APP_URL).href,
       data: { url },
     })
   );
@@ -103,7 +104,7 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const targetUrl =
-    (event.notification.data && event.notification.data.url) || '/?from=push';
+    (event.notification.data && event.notification.data.url) || new URL('?from=push', APP_URL).href;
 
   event.waitUntil(
     (async () => {
@@ -113,7 +114,7 @@ self.addEventListener('notificationclick', (event) => {
       });
 
       for (const client of clientsList) {
-        if ('focus' in client) {
+        if (client.url.startsWith(APP_URL) && 'focus' in client) {
           await client.focus();
           client.postMessage({ type: 'PUSH_OPEN_FORM', url: targetUrl });
           return;

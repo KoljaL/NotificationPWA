@@ -23,7 +23,8 @@ nicht aus.
 
 ## Bereitstellung
 
-Den Repository-Inhalt ins Webroot hochladen: `index.html`, `sw.js`,
+Den Repository-Inhalt ins Webroot oder in ein Unterverzeichnis wie
+`/notification/` hochladen: `index.html`, `sw.js`,
 `manifest.webmanifest`, `.htaccess`, `js/`, `css/`, `img/` und `api/`.
 Composer-Abhängigkeiten müssen in `api/vendor/` vorhanden sein.
 `api/config.php` und `api/data.sqlite/` dürfen nicht direkt per HTTP erreichbar
@@ -34,7 +35,8 @@ nicht mit Git übertragen.
 Für den Versand `api/send.php` alle ein bis fünf Minuten per Cron ausführen.
 Bevorzugt den CLI-Aufruf mit PHP verwenden. Bei einem Web-Cron muss
 `CRON_SECRET` gesetzt sein; der Endpunkt `/api/send.php` erwartet dann den
-Token als Query-Parameter `token` oder als Header `X-Cron-Token`. Ohne
+Token als Query-Parameter `token` oder als Header `X-Cron-Token` (bei
+Installation im Unterverzeichnis z. B. `/notification/api/send.php`). Ohne
 konfiguriertes Secret wird ein Web-Cron-Aufruf abgewiesen. Ein manueller
 Scheduler-Aufruf aus der PWA ist nicht vorgesehen.
 
@@ -42,7 +44,7 @@ Scheduler-Aufruf aus der PWA ist nicht vorgesehen.
 
 Die lokale Konfiguration in `.vscode/sftp.json` verwendet die
 VS-Code-Erweiterung (z. B. Natizyskunk.sftp). `context` muss auf `.` und
-`remotePath` auf das Webroot zeigen, damit Frontend und `api/` gemeinsam
+`remotePath` auf das Installationsverzeichnis zeigen, damit Frontend und `api/` gemeinsam
 hochgeladen werden. Wegen Port 21 wird explizites FTPS verwendet, nicht
 SSH/SFTP. Zugangsdaten nicht einchecken; `.vscode/sftp.json` ist in Git
 ausgeschlossen.
