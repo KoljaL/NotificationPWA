@@ -69,8 +69,9 @@ async function putRecord(storeName, value) {
     const tx = db.transaction(storeName, 'readwrite');
     const store = tx.objectStore(storeName);
     const req = store.put(value);
-    req.onsuccess = () => resolve(value);
-    req.onerror = () => reject(req.error);
+    tx.oncomplete = () => resolve(value);
+    tx.onerror = () => reject(tx.error || req.error);
+    tx.onabort = () => reject(tx.error || new Error('IndexedDB-Transaktion abgebrochen'));
   });
 }
 
@@ -80,8 +81,9 @@ async function deleteRecord(storeName, key) {
     const tx = db.transaction(storeName, 'readwrite');
     const store = tx.objectStore(storeName);
     const req = store.delete(key);
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error || req.error);
+    tx.onabort = () => reject(tx.error || new Error('IndexedDB-Transaktion abgebrochen'));
   });
 }
 
@@ -161,6 +163,14 @@ export async function saveDraft(draft) {
     updated_at: new Date().toISOString(),
   };
   return queueDraftWrite(() => putRecord('draft', next));
+}
+
+export async function waitForDraftWrites() {
+  let pending;
+  do {
+    pending = draftWrite;
+    await pending;
+  } while (pending !== draftWrite);
 }
 
 export async function clearDraft() {

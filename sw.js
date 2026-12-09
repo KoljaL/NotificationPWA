@@ -1,10 +1,16 @@
 const APP_URL = self.registration.scope;
 const CACHE_PREFIX = `impulslog-shell-${encodeURIComponent(APP_URL)}-`;
-const CACHE_NAME = `${CACHE_PREFIX}v2`;
+const CACHE_NAME = `${CACHE_PREFIX}v3`;
 const SHELL_ASSETS = [
   './',
   'index.html',
   'manifest.webmanifest',
+  'css/index.css',
+  'js/main.js',
+  'js/db.js',
+  'js/push.js',
+  'js/pwa.js',
+  'js/ui-helpers.js',
   'img/icon.svg',
   'img/pwa-192x192.png',
   'img/pwa-512x512.png',
@@ -14,9 +20,10 @@ const SHELL_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS)).catch(() => undefined)
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(SHELL_ASSETS))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
@@ -34,42 +41,38 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Network-first for navigation & API-bypass; stale-while-revalidate for static assets
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith(new URL('api/', APP_URL).pathname)) return;
-
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(APP_URL, clone)).catch(() => undefined);
-          return response;
-        })
-        .catch(async () => (await caches.match(APP_URL)) || caches.match(new URL('index.html', APP_URL).href))
-    );
-    return;
-  }
+  if (!url.pathname.startsWith(new URL(APP_URL).pathname)) return;
+  const apiPath = new URL('api/', APP_URL).pathname;
+  if (url.pathname === apiPath.slice(0, -1) || url.pathname.startsWith(apiPath)) return;
 
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const fetchPromise = fetch(request)
-        .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)).catch(() => undefined);
+    (async () => {
+      try {
+        const response = await fetch(request);
+        if (response.ok && response.type === 'basic') {
+          try {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(request.mode === 'navigate' ? APP_URL : request, response.clone());
+          } catch (error) {
+            console.warn('App-Ressource konnte nicht zwischengespeichert werden:', error);
           }
-          return response;
-        })
-        .catch(() => cached);
-
-      return cached || fetchPromise;
-    })
+        }
+        return response;
+      } catch (error) {
+        const cache = await caches.open(CACHE_NAME);
+        const cached = request.mode === 'navigate'
+          ? (await cache.match(APP_URL)) || (await cache.match(new URL('index.html', APP_URL).href))
+          : await cache.match(request);
+        if (cached) return cached;
+        throw error;
+      }
+    })()
   );
 });
 

@@ -9,6 +9,7 @@ import {
   getScheduleConfig,
   listEntries,
   saveDraft,
+  waitForDraftWrites,
   saveScheduleConfig,
 } from './db.js';
 import {
@@ -1068,7 +1069,7 @@ async function bootstrap() {
   state.entries = await listEntries();
   state.capabilities = detectPushCapabilities();
 
-  initPwaLifecycle(handlePushOpenForm);
+  initPwaLifecycle(handlePushOpenForm, waitForDraftWrites);
   subscribePwaState((pwaState) => {
     state.pwa = pwaState;
     state.capabilities = detectPushCapabilities();

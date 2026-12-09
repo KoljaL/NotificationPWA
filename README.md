@@ -88,3 +88,29 @@ gespeicherten Check-ins bleiben erhalten.
 Die Formularfunktion bleibt auch ohne Push-Erlaubnis verfügbar. Wenn die App
 offline ist, können Check-ins weiterhin lokal gespeichert werden; Zeitplan
 und Push benötigen eine Verbindung.
+
+## Deployment und App-Updates
+
+Bei jedem Deployment mit Änderungen an App-Ressourcen die Version in
+`CACHE_NAME` in `sw.js` erhöhen und alle Dateien möglichst atomar hochladen.
+Der Browser erkennt ein Update nur, wenn sich der Service Worker selbst
+ändert. Die Apache-Konfiguration in `.htaccess` sorgt mit aktiviertem
+`mod_headers` dafür, dass App-Dateien beim Server revalidiert werden; auf
+anderen Webservern müssen entsprechende Cache-Control-Header eingerichtet
+werden.
+
+Ein geöffneter Online-Client prüft nach der Registrierung, stündlich, beim
+Wiederverbinden und beim Sichtbarwerden auf Updates. Nach erfolgreicher
+Installation und Aktivierung lädt die App einmal automatisch neu, ohne
+Bestätigung. Beim ersten Einsatz des Service Workers erfolgt kein Reload.
+Ausstehende Entwurfsschreibvorgänge werden vor dem Reload abgeschlossen;
+der lokal in IndexedDB gespeicherte Entwurf wird anschließend wiederhergestellt.
+Bei einem Speicherfehler wird nicht automatisch neu geladen.
+
+Offline bleiben bereits zwischengespeicherte App-Ressourcen verfügbar;
+API-Anfragen werden nicht vom App-Cache bedient. Geschlossene oder offline
+befindliche Geräte können ein Update erst bei einer späteren Online-Prüfung
+erhalten. Ein fehlgeschlagenes Vorladen verhindert die Aktivierung der neuen
+Version; die bisherige Version bleibt aktiv.
+Bereits vor Einführung dieser Updatefunktion geöffnete Tabs müssen zunächst
+neu geladen werden, damit auch sie die regelmäßigen Updateprüfungen ausführen.

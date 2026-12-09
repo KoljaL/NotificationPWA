@@ -40,7 +40,7 @@ export async function promptPwaInstall() {
   return false;
 }
 
-export function initPwaLifecycle(onPushOpenForm) {
+export function initPwaLifecycle(onPushOpenForm, beforeUpdateReload) {
   isInstalled =
     window.matchMedia('(display-mode: standalone)').matches ||
     Boolean(window.navigator.standalone);
@@ -73,11 +73,49 @@ export function initPwaLifecycle(onPushOpenForm) {
   });
 
   if ('serviceWorker' in navigator) {
+    let hadController = Boolean(navigator.serviceWorker.controller);
+    let reloading = false;
+    let registration;
+
+    const checkForUpdate = () => {
+      if (registration && navigator.onLine) {
+        registration.update().catch((err) => {
+          console.warn('Service Worker Updateprüfung fehlgeschlagen:', err);
+        });
+      }
+    };
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) {
+        hadController = true;
+        return;
+      }
+      if (reloading) return;
+      reloading = true;
+      Promise.resolve()
+        .then(() => typeof beforeUpdateReload === 'function' && beforeUpdateReload())
+        .then(() => window.location.reload())
+        .catch((err) => {
+          reloading = false;
+          console.error('App-Update konnte nicht neu geladen werden:', err);
+        });
+    });
+
     navigator.serviceWorker
-      .register(new URL('../sw.js', import.meta.url))
+      .register(new URL('../sw.js', import.meta.url), { updateViaCache: 'none' })
+      .then((result) => {
+        registration = result;
+        checkForUpdate();
+      })
       .catch((err) => {
         console.warn('Service Worker Registrierung fehlgeschlagen:', err);
       });
+
+    window.addEventListener('online', checkForUpdate);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') checkForUpdate();
+    });
+    window.setInterval(checkForUpdate, 60 * 60 * 1000);
 
     navigator.serviceWorker.addEventListener('message', (event) => {
       if (event.data && event.data.type === 'PUSH_OPEN_FORM') {

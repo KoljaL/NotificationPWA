@@ -68,7 +68,10 @@ for (const basePath of ['/', '/notification/']) {
       },
     };
     const caches = {
-      open: async () => ({ addAll: async (assets) => { cachedAssets = assets; } }),
+      open: async () => ({
+        addAll: async (assets) => { cachedAssets = assets; },
+        match: async (url) => url === scope + 'index.html' ? 'offline page' : undefined,
+      }),
       match: async (url) => url === scope + 'index.html' ? 'offline page' : undefined,
     };
     vm.runInNewContext(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), {
@@ -178,6 +181,7 @@ test('push form opening clears the draft for direct and existing clients', async
     ensureDeviceIdentity: async () => ({}),
     getScheduleConfig: async () => ({ push_enabled: false }),
     getDraft: async () => storedDraft,
+    waitForDraftWrites: async () => {},
     listEntries: async () => [],
     clearDraft: async () => {
       if (failClear) throw new Error('storage error');
@@ -231,20 +235,23 @@ test('clearing a draft waits for earlier autosaves', async () => {
   let stored;
   let finishSave;
   const database = {
-    transaction: () => ({
-      objectStore: () => ({
+    transaction: () => {
+      const tx = {
+        objectStore: () => ({
         put: (value) => {
           const request = {};
-          finishSave = () => { stored = value; request.onsuccess(); };
+          finishSave = () => { stored = value; tx.oncomplete(); };
           return request;
         },
         delete: () => {
           const request = {};
-          queueMicrotask(() => { stored = undefined; request.onsuccess(); });
+          queueMicrotask(() => { stored = undefined; tx.oncomplete(); });
           return request;
         },
-      }),
-    }),
+        }),
+      };
+      return tx;
+    },
   };
   const indexedDB = {
     open: () => {
@@ -264,4 +271,198 @@ test('clearing a draft waits for earlier autosaves', async () => {
   finishSave();
   await Promise.all([saving, clearing]);
   assert.equal(stored, undefined);
+});
+
+test('waiting for drafts includes writes queued during an earlier transaction', async () => {
+  const commits = [];
+  const indexedDB = {
+    open: () => {
+      const request = {
+        result: {
+          transaction: () => {
+            const tx = {
+              objectStore: () => ({
+                put: () => {
+                  commits.push(() => tx.oncomplete());
+                  return {};
+                },
+              }),
+            };
+            return tx;
+          },
+        },
+      };
+      queueMicrotask(() => request.onsuccess());
+      return request;
+    },
+  };
+  const source = fs.readFileSync(path.join(root, 'js/db.js'), 'utf8').replace(/export /g, '');
+  const context = { indexedDB, queueMicrotask };
+  vm.runInNewContext(source + '\nglobalThis.db = { saveDraft, waitForDraftWrites };', context);
+  const first = context.db.saveDraft({ activity: 'first' });
+  let finished = false;
+  const waiting = context.db.waitForDraftWrites().then(() => { finished = true; });
+  await new Promise((resolve) => setImmediate(resolve));
+  const second = context.db.saveDraft({ activity: 'second' });
+  commits.shift()();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(finished, false);
+  commits.shift()();
+  await Promise.all([first, second, waiting]);
+  assert.equal(finished, true);
+});
+
+test('service worker refreshes successful app responses and falls back offline', async () => {
+  const scope = 'https://example.test/notification/';
+  const handlers = {};
+  const entries = new Map();
+  let networkResponse;
+  let failInstall = false;
+  let skipped = 0;
+  const cache = {
+    addAll: async () => { if (failInstall) throw new Error('incomplete deployment'); },
+    put: async (key, value) => { entries.set(typeof key === 'string' ? key : key.url, value); },
+    match: async (key) => entries.get(typeof key === 'string' ? key : key.url),
+  };
+  const self = {
+    registration: { scope },
+    location: new URL(scope),
+    addEventListener: (type, handler) => { handlers[type] = handler; },
+    skipWaiting: async () => { skipped++; },
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), {
+    self, URL, console, caches: { open: async () => cache },
+    fetch: async () => {
+      if (networkResponse instanceof Error) throw networkResponse;
+      return networkResponse;
+    },
+  });
+
+  let pending;
+  failInstall = true;
+  handlers.install({ waitUntil: (promise) => { pending = promise; } });
+  await assert.rejects(pending, /incomplete deployment/);
+  assert.equal(skipped, 0);
+  failInstall = false;
+  handlers.install({ waitUntil: (promise) => { pending = promise; } });
+  await pending;
+  assert.equal(skipped, 1);
+
+  const request = { method: 'GET', url: scope + 'js/main.js', mode: 'cors' };
+  const fetchRequest = async (item) => {
+    let response;
+    handlers.fetch({ request: item, respondWith: (promise) => { response = promise; } });
+    return response;
+  };
+  const response = (body, ok = true) => ({ body, ok, type: 'basic', clone() { return this; } });
+  entries.set(request.url, response('old'));
+  networkResponse = response('new');
+  assert.equal((await fetchRequest(request)).body, 'new');
+  assert.equal(entries.get(request.url).body, 'new');
+  networkResponse = response('server error', false);
+  assert.equal((await fetchRequest(request)).body, 'server error');
+  assert.equal(entries.get(request.url).body, 'new');
+  networkResponse = new Error('offline');
+  assert.equal((await fetchRequest(request)).body, 'new');
+  await assert.rejects(fetchRequest({ ...request, url: scope + 'missing.js' }), /offline/);
+  assert.equal(await fetchRequest({ ...request, url: scope + 'api' }), undefined);
+  assert.equal(await fetchRequest({ ...request, url: scope + 'api/health' }), undefined);
+  assert.equal(await fetchRequest({ ...request, url: 'https://example.test/other/file.js' }), undefined);
+});
+
+test('update checks and reloads preserve first install and pending draft writes', async () => {
+  const workerHandlers = {};
+  const windowHandlers = {};
+  const documentHandlers = {};
+  let interval;
+  let updates = 0;
+  let reloads = 0;
+  let finishDraft;
+  let registrationOptions;
+  const serviceWorker = {
+    controller: null,
+    addEventListener: (type, handler) => { workerHandlers[type] = handler; },
+    register: async (_url, options) => {
+      registrationOptions = options;
+      return { update: async () => { updates++; } };
+    },
+  };
+  const navigator = { serviceWorker, onLine: true };
+  const document = {
+    visibilityState: 'visible',
+    addEventListener: (type, handler) => { documentHandlers[type] = handler; },
+  };
+  const window = {
+    navigator,
+    matchMedia: () => ({ matches: false }),
+    addEventListener: (type, handler) => { windowHandlers[type] = handler; },
+    setInterval: (handler, delay) => { interval = { handler, delay }; },
+    location: { reload: () => { reloads++; } },
+  };
+  const source = fs.readFileSync(path.join(root, 'js/pwa.js'), 'utf8')
+    .replace(/export /g, '')
+    .replace(/import\.meta\.url/g, "'https://example.test/notification/js/pwa.js'");
+  const context = { window, navigator, document, URL, console };
+  vm.runInNewContext(source + '\nglobalThis.init = initPwaLifecycle;', context);
+  context.init(() => {}, () => new Promise((resolve) => { finishDraft = resolve; }));
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(registrationOptions.updateViaCache, 'none');
+  assert.equal(updates, 1);
+  assert.equal(interval.delay, 60 * 60 * 1000);
+  navigator.onLine = false;
+  interval.handler();
+  assert.equal(updates, 1);
+  navigator.onLine = true;
+  windowHandlers.online();
+  document.visibilityState = 'hidden';
+  documentHandlers.visibilitychange();
+  document.visibilityState = 'visible';
+  documentHandlers.visibilitychange();
+  interval.handler();
+  assert.equal(updates, 4);
+
+  workerHandlers.controllerchange();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(reloads, 0);
+  workerHandlers.controllerchange();
+  workerHandlers.controllerchange();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(reloads, 0);
+  finishDraft();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(reloads, 1);
+});
+
+test('a controlled client does not reload when saving its draft fails', async () => {
+  const handlers = {};
+  const errors = [];
+  let reloads = 0;
+  const serviceWorker = {
+    controller: {},
+    addEventListener: (type, handler) => { handlers[type] = handler; },
+    register: async () => ({ update: async () => {} }),
+  };
+  const navigator = { serviceWorker, onLine: true };
+  const window = {
+    navigator,
+    matchMedia: () => ({ matches: false }),
+    addEventListener: () => {},
+    setInterval: () => {},
+    location: { reload: () => { reloads++; } },
+  };
+  const source = fs.readFileSync(path.join(root, 'js/pwa.js'), 'utf8')
+    .replace(/export /g, '')
+    .replace(/import\.meta\.url/g, "'https://example.test/js/pwa.js'");
+  const context = {
+    window, navigator, URL,
+    document: { addEventListener: () => {} },
+    console: { error: (...args) => errors.push(args), warn: () => {} },
+  };
+  vm.runInNewContext(source + '\nglobalThis.init = initPwaLifecycle;', context);
+  context.init(() => {}, async () => { throw new Error('storage error'); });
+  handlers.controllerchange();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(reloads, 0);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0][1].message, /storage error/);
 });
