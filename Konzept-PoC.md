@@ -271,9 +271,9 @@ Die Anwendung benötigt keinen JavaScript-Build. Im Repository-Root:
 Für Web-Push müssen beim PHP-Prozess die dauerhaft gleichen VAPID-Schlüssel
 und ein Kontakt als Umgebungsvariablen `VAPID_PUBLIC_KEY`,
 `VAPID_PRIVATE_KEY` und `VAPID_SUBJECT` gesetzt sein. `api/config.php` liest
-diese Werte. Für einen Web-Cron-Aufruf muss zusätzlich `CRON_SECRET` gesetzt
-sein. Der PHP-Entwicklungsserver ist nur für lokale Tests gedacht und wertet
-`.htaccess` nicht aus.
+diese Werte lokal aus der Prozessumgebung. Für einen Web-Cron-Aufruf muss
+zusätzlich `CRON_SECRET` gesetzt sein. Der PHP-Entwicklungsserver ist nur für
+lokale Tests gedacht und wertet `.htaccess` nicht aus.
 
 ### Bereitstellung und Scheduler
 
@@ -287,6 +287,16 @@ HTTPS ist erforderlich. `api/config.php` und `api/data.sqlite/` dürfen nicht
 direkt über HTTP erreichbar sein. `api/data.sqlite/` ist der in der
 PHP-Konfiguration eingestellte SQLite-Pfad; SQLite-Laufzeitdateien werden
 nicht mit Git übertragen.
+
+Die VAPID-Werte und `CRON_SECRET` können auf dem Webspace in
+`ENV/notification-secrets.env` außerhalb des Domain-Webroots abgelegt werden.
+`api/config.php` liest diese Datei relativ zum Installationspfad ein. Liegt
+die App beispielsweise unter `w011e9e8/rasal.de/notification/`, ist der
+private Dateipfad `w011e9e8/ENV/notification-secrets.env`. Die Datei
+`notification-secrets.env` im Projekt ist eine Platzhaltervorlage; ersetze
+die Werte und kopiere sie manuell in das private Verzeichnis. Sie wird von Git
+ignoriert und darf nicht in das öffentliche App-Verzeichnis hochgeladen
+werden.
 
 `api/send.php` muss alle ein bis fünf Minuten per Cron aufgerufen werden.
 Bevorzugt wird der CLI-Aufruf mit PHP. Bei einem Web-Cron muss

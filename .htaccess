@@ -5,7 +5,7 @@
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
-    RewriteRule ^(?:\.|README\.md$|Konzept-PoC\.md$|sftp\.md$|router\.php$) - [F,L]
+    RewriteRule ^(?:\.|notification-secrets\.env$|README\.md$|Konzept-PoC\.md$|sftp\.md$|router\.php$) - [F,L]
     RewriteRule ^api/(?:config\.php|composer\.(?:json|lock)|lib(?:/|$)|data(?:/|$)|data\.sqlite(?:/|$)|vendor(?:/|$)) - [F,L]
 
     RewriteCond %{REQUEST_FILENAME} -f [OR]

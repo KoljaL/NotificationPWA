@@ -1,0 +1,37 @@
+{
+  "name": "ImpulsLog Webroot",
+  "context": ".",
+  "protocol": "ftp",
+  "host": "<FTP host>",
+  "port": 21,
+  "username": "<FTP username>",
+  "remotePath": "/<webroot>",
+  "secure": true,
+  "passive": true,
+  "uploadOnSave": false,
+  "downloadOnOpen": false,
+  "concurrency": 2,
+  "ignore": [
+    ".git",
+    ".vscode",
+    ".DS_Store",
+    "OLD",
+    "app",
+    "node_modules",
+    "api/composer.json",
+    "api/composer.lock",
+    "api/data",
+    "api/data.sqlite",
+    "**/*.sqlite",
+    "**/*.sqlite-*",
+    "**/*.db",
+    "**/*.db-*",
+    "**/*.log",
+    "**/*~",
+    "**/*rewrite-copy*",
+    "**/*.md"
+  ],
+  "syncOption": {
+    "delete": false
+  }
+}

@@ -5,6 +5,7 @@
 .env
 .env.*
 !.env.example
+notification-secrets.env
 
 # SQLite-Laufzeitdaten
 api/data/*.sqlite

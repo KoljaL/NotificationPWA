@@ -7,6 +7,24 @@ if (PHP_SAPI !== 'cli' && isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVE
     exit('Forbidden');
 }
 
+$secretsFile = dirname(__DIR__, 3) . '/ENV/notification-secrets.env';
+if (is_file($secretsFile)) {
+    if (!is_readable($secretsFile)) {
+        throw new RuntimeException('Die Secrets-Datei ist nicht lesbar.');
+    }
+
+    $secrets = parse_ini_file($secretsFile, false, INI_SCANNER_RAW);
+    if ($secrets === false) {
+        throw new RuntimeException('Die Secrets-Datei konnte nicht gelesen werden.');
+    }
+
+    foreach (['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT', 'CRON_SECRET'] as $name) {
+        if (isset($secrets[$name])) {
+            putenv($name . '=' . $secrets[$name]);
+        }
+    }
+}
+
 // Pfad zur SQLite-Datenbank (nicht öffentlich über HTTP erreichbar)
 define('DB_PATH', __DIR__ . '/data.sqlite/impulslog.sqlite');
 
