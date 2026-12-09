@@ -39,6 +39,8 @@ for (const basePath of ['/', '/notification/']) {
     const handlers = {};
     let cachedAssets;
     let notification;
+    let openedUrl;
+    let openedWindowFocused = false;
     const self = {
       registration: {
         scope,
@@ -47,7 +49,18 @@ for (const basePath of ['/', '/notification/']) {
       location: new URL(scope),
       addEventListener: (type, handler) => { handlers[type] = handler; },
       skipWaiting: () => {},
-      clients: { claim: async () => {}, matchAll: async () => [] },
+      clients: {
+        claim: async () => {},
+        matchAll: async () => [],
+        openWindow: async (url) => {
+          openedUrl = url;
+          return {
+            focus: async () => {
+              openedWindowFocused = true;
+            },
+          };
+        },
+      },
     };
     const caches = {
       open: async () => ({ addAll: async (assets) => { cachedAssets = assets; } }),
@@ -81,5 +94,13 @@ for (const basePath of ['/', '/notification/']) {
     await pending;
     assert.equal(notification.options.data.url, scope + '?from=push');
     assert.equal(notification.options.icon, scope + 'img/pwa-192x192.png');
+
+    handlers.notificationclick({
+      notification: { close: () => {}, data: notification.options.data },
+      waitUntil: (promise) => { pending = promise; },
+    });
+    await pending;
+    assert.equal(openedUrl, scope + '?from=push');
+    assert.equal(openedWindowFocused, true);
   });
 }
