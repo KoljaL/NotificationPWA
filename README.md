@@ -4,6 +4,9 @@ ImpulsLog ist eine Web-App für kurze Check-ins und zeitgesteuerte
 Push-Erinnerungen. Die Check-ins und Entwürfe bleiben lokal auf dem
 verwendeten Gerät. Das Backend erhält keine Formularinhalte.
 
+Die [technische Dateiübersicht](DATEIUEBERSICHT.md) erklärt die Betriebsdateien,
+ihre Aufgaben, Einsatzzeitpunkte und Abhängigkeiten.
+
 ## Auf Android mit Firefox Mobile starten
 
 1. Öffne die ImpulsLog-Adresse in **Firefox für Android**. Push funktioniert
