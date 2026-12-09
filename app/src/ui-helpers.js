@@ -72,16 +72,16 @@ export function getWindowSummaryText(startMinute, endMinute) {
 export function statusLabel(status) {
   switch (status) {
     case 'pending':
-      return { text: 'Ausstehend', colorClass: 'text-slate-700' };
+      return { text: 'Ausstehend', colorClass: 'text-main' };
     case 'sending':
-      return { text: 'Wird gesendet', colorClass: 'text-blue-700' };
+      return { text: 'Wird gesendet', colorClass: 'text-accent-strong' };
     case 'sent':
-      return { text: 'Gesendet', colorClass: 'text-emerald-700' };
+      return { text: 'Gesendet', colorClass: 'text-success' };
     case 'failed':
-      return { text: 'Fehlgeschlagen', colorClass: 'text-rose-700' };
+      return { text: 'Fehlgeschlagen', colorClass: 'text-danger' };
     case 'skipped':
-      return { text: 'Übersprungen', colorClass: 'text-amber-700' };
+      return { text: 'Übersprungen', colorClass: 'text-warning' };
     default:
-      return { text: status, colorClass: 'text-slate-600' };
+      return { text: status, colorClass: 'text-secondary' };
   }
 }

@@ -1,4 +1,5 @@
-const CACHE_NAME = 'impulslog-shell-v1';
+const CACHE_PREFIX = 'impulslog-shell-';
+const CACHE_NAME = `${CACHE_PREFIX}v1`;
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -22,7 +23,9 @@ self.addEventListener('activate', (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+          keys
+            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
         )
       )
       .then(() => self.clients.claim())

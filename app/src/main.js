@@ -81,13 +81,13 @@ function handlePushOpenForm() {
 function navIconSvg(tab) {
   switch (tab) {
     case 'form':
-      return '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>';
+      return '<svg class="icon-width icon-height" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>';
     case 'history':
-      return '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+      return '<svg class="icon-width icon-height" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
     case 'schedule':
-      return '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>';
+      return '<svg class="icon-width icon-height" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>';
     case 'device':
-      return '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>';
+      return '<svg class="icon-width icon-height" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>';
     default:
       return '';
   }
@@ -95,15 +95,15 @@ function navIconSvg(tab) {
 
 function renderInstallActionHtml() {
   if (state.pwa.isInstalled) {
-    return '<button type="button" data-action="go-form" class="px-4 py-2 min-h-[44px] text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0">Neuer Eintrag</button>';
+    return '<button type="button" data-action="go-form" class="space-x-four space-y-two control-height type-small type-semibold text-inverse surface-dark radius-small action-hover-dark action-transition text-nowrap no-shrink">Neuer Eintrag</button>';
   }
   if (state.pwa.isInstallable) {
-    return '<button type="button" data-action="install-pwa" class="px-4 py-2 min-h-[44px] text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0">App installieren</button>';
+    return '<button type="button" data-action="install-pwa" class="space-x-four space-y-two control-height type-small type-semibold text-inverse surface-accent radius-small action-hover-accent action-transition text-nowrap no-shrink">App installieren</button>';
   }
   if (state.pwa.isIOS) {
-    return '<button type="button" data-action="show-ios-guide" class="px-4 py-2 min-h-[44px] text-xs font-semibold text-slate-800 bg-slate-100 border border-slate-200 rounded-lg hover:bg-slate-200 transition-colors whitespace-nowrap shrink-0">Auf iOS installieren</button>';
+    return '<button type="button" data-action="show-ios-guide" class="space-x-four space-y-two control-height type-small type-semibold text-strong surface-muted border-default border-light radius-small action-hover-muted action-transition text-nowrap no-shrink">Auf iOS installieren</button>';
   }
-  return '<button type="button" data-action="go-schedule" class="px-4 py-2 min-h-[44px] text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0">Erinnerungen</button>';
+  return '<button type="button" data-action="go-schedule" class="space-x-four space-y-two control-height type-small type-semibold text-inverse surface-dark radius-small action-hover-dark action-transition text-nowrap no-shrink">Erinnerungen</button>';
 }
 
 function renderFormView() {
@@ -115,10 +115,10 @@ function renderFormView() {
         type="button"
         data-action="set-focus"
         data-value="${n}"
-        class="flex-1 min-h-[44px] rounded-lg text-sm font-semibold tabular-nums transition-colors ${
+        class="layout-grow control-height radius-small type-body type-semibold type-tabular action-transition ${
           draft.focus_score === n
-            ? 'bg-blue-600 text-white shadow-sm'
-            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            ? 'surface-accent text-inverse shadow-small'
+            : 'surface-muted text-main action-hover-muted'
         }"
       >${n}</button>`
     )
@@ -131,10 +131,10 @@ function renderFormView() {
         type="button"
         data-action="set-energy"
         data-value="${n}"
-        class="flex-1 min-h-[44px] rounded-lg text-sm font-semibold tabular-nums transition-colors ${
+        class="layout-grow control-height radius-small type-body type-semibold type-tabular action-transition ${
           draft.energy_score === n
-            ? 'bg-slate-900 text-white shadow-sm'
-            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            ? 'surface-dark text-inverse shadow-small'
+            : 'surface-muted text-main action-hover-muted'
         }"
       >${n}</button>`
     )
@@ -142,22 +142,22 @@ function renderFormView() {
 
   const recentHtml =
     entries.length === 0
-      ? '<p class="text-sm text-slate-500 py-4">Noch keine Einträge lokal in IndexedDB gespeichert.</p>'
+      ? '<p class="type-body text-muted space-y-four">Noch keine Einträge lokal in IndexedDB gespeichert.</p>'
       : entries
           .slice(0, 3)
           .map(
             (e) => `
-          <div class="py-3 border-b border-slate-100 last:border-b-0">
-            <div class="flex items-center justify-between gap-2 text-xs text-slate-500 tabular-nums">
+          <div class="space-y-three border-bottom border-muted last-no-border">
+            <div class="layout-flex align-center justify-between layout-gap-two type-small text-muted type-tabular">
               <span>${escapeHtml(formatIsoLocal(e.created_at, state.config?.timezone))}</span>
               <span>Fokus ${e.focus_score}/5 · Energie ${e.energy_score}/5</span>
             </div>
-            <p class="mt-1 text-sm font-medium text-slate-900 truncate">${escapeHtml(
+            <p class="space-top-one type-body type-medium text-heading text-truncate">${escapeHtml(
               e.activity || 'Ohne Tätigkeitsangabe'
             )}</p>
             ${
               e.note
-                ? `<p class="mt-0.5 text-xs text-slate-600 line-clamp-2">${escapeHtml(e.note)}</p>`
+                ? `<p class="space-top-half type-small text-secondary text-clamp-two">${escapeHtml(e.note)}</p>`
                 : ''
             }
           </div>`
@@ -165,89 +165,89 @@ function renderFormView() {
           .join('');
 
   return `
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <section class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
-        <div class="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-slate-100">
+    <div class="layout-grid layout-columns-one lg-layout-columns layout-gap-six align-start">
+      <section class="lg-layout-span-seven surface-white border-default border-light radius-large space-pad-five sm-space-pad-six">
+        <div class="layout-flex layout-wrap align-baseline justify-between layout-gap-two space-padding-bottom-four border-bottom border-muted">
           <div>
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Lokaler Check-in</h1>
-            <p class="mt-1 text-sm text-slate-600">Alle Eingaben bleiben ausschließlich in IndexedDB auf diesem Gerät.</p>
+            <h1 class="type-title sm-type-title type-bold type-tight text-heading">Lokaler Check-in</h1>
+            <p class="space-top-one type-body text-secondary">Alle Eingaben bleiben ausschließlich in IndexedDB auf diesem Gerät.</p>
           </div>
-          <span id="draft-status-text" class="text-xs text-slate-500 tabular-nums">
+          <span id="draft-status-text" class="type-small text-muted type-tabular">
             ${draft.has_user_input ? 'Entwurf aktiv · lokal gesichert' : 'Bereit für neuen Eintrag'}
           </span>
         </div>
 
         ${
           pushArrivalNote
-            ? `<div class="mt-4 p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-center justify-between gap-3">
+            ? `<div class="space-top-four space-pad-three radius-medium surface-accent-subtle border-default border-accent-light type-small text-accent-dark layout-flex align-center justify-between layout-gap-three">
                 <span>${escapeHtml(pushArrivalNote)}</span>
-                <button type="button" data-action="dismiss-push-note" class="min-h-[32px] px-2 text-xs font-medium text-blue-700 hover:underline shrink-0">Schließen</button>
+                <button type="button" data-action="dismiss-push-note" class="small-control-height space-x-two type-small type-medium text-accent-strong action-hover-underline no-shrink">Schließen</button>
               </div>`
             : ''
         }
 
-        <form id="checkin-form" class="mt-5 space-y-5">
+        <form id="checkin-form" class="space-top-five stack-gap-five">
           <div>
-            <label class="block text-sm font-semibold text-slate-800 mb-2">Fokus-Level (1 = gering, 5 = hoch)</label>
-            <div class="flex items-center gap-2">${focusButtons}</div>
+            <label class="display-block type-body type-semibold text-strong space-bottom-two">Fokus-Level (1 = gering, 5 = hoch)</label>
+            <div class="layout-flex align-center layout-gap-two">${focusButtons}</div>
           </div>
 
           <div>
-            <label class="block text-sm font-semibold text-slate-800 mb-2">Energie-Level (1 = erschöpft, 5 = wach)</label>
-            <div class="flex items-center gap-2">${energyButtons}</div>
+            <label class="display-block type-body type-semibold text-strong space-bottom-two">Energie-Level (1 = erschöpft, 5 = wach)</label>
+            <div class="layout-flex align-center layout-gap-two">${energyButtons}</div>
           </div>
 
           <div>
-            <label for="input-activity" class="block text-sm font-semibold text-slate-800 mb-1.5">Aktuelle Tätigkeit oder Kontext</label>
+            <label for="input-activity" class="display-block type-body type-semibold text-strong space-bottom-one-half">Aktuelle Tätigkeit oder Kontext</label>
             <input
               id="input-activity"
               name="activity"
               type="text"
               value="${escapeHtml(draft.activity)}"
               placeholder="z. B. Tiefe Projektarbeit, Pause, Gespräch"
-              class="w-full min-h-[44px] px-3.5 py-2.5 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white"
+              class="widtheight-full control-height space-x-three-half space-y-two-half type-body text-heading surface-subtle border-default border-light radius-medium action-focus-none action-focus-ring focus:ring-blue-600 action-focus-white"
             />
           </div>
 
           <div>
-            <label for="input-note" class="block text-sm font-semibold text-slate-800 mb-1.5">Kurze Notiz</label>
+            <label for="input-note" class="display-block type-body type-semibold text-strong space-bottom-one-half">Kurze Notiz</label>
             <textarea
               id="input-note"
               name="note"
               rows="4"
               placeholder="Was beschäftigt dich gerade oder was möchtest du festhalten?"
-              class="w-full px-3.5 py-2.5 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white resize-y"
+              class="widtheight-full space-x-three-half space-y-two-half type-body text-heading surface-subtle border-default border-light radius-medium action-focus-none action-focus-ring focus:ring-blue-600 action-focus-white resize-vertical"
             >${escapeHtml(draft.note)}</textarea>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3 pt-2">
+          <div class="layout-flex layout-wrap align-center layout-gap-three space-padding-top-two">
             <button
               type="submit"
-              class="flex-1 sm:flex-none min-h-[44px] px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-xl hover:bg-blue-700 transition-colors cursor-pointer"
+              class="layout-grow sm-layout-fixed control-height space-x-six space-y-two-half type-body type-semibold text-inverse surface-accent radius-medium action-hover-accent action-transition cursor-action"
             >Eintrag lokal speichern</button>
             <button
               type="button"
               data-action="clear-draft"
-              class="min-h-[44px] px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 rounded-xl hover:bg-slate-200 transition-colors cursor-pointer"
+              class="control-height space-x-four space-y-two-half type-body type-medium text-main surface-muted radius-medium action-hover-muted action-transition cursor-action"
             >Entwurf zurücksetzen</button>
           </div>
         </form>
       </section>
 
-      <aside class="lg:col-span-5 space-y-6">
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
-          <h2 class="text-base font-bold text-slate-900">Datenschutz & Entwurfsschutz</h2>
-          <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">
+      <aside class="lg-layout-span-five stack-gap-six">
+        <div class="surface-white border-default border-light radius-large space-pad-five sm-space-pad-six">
+          <h2 class="type-standard type-bold text-heading">Datenschutz & Entwurfsschutz</h2>
+          <p class="space-top-one-half type-body text-secondary type-relaxed">
             Das Backend kennt weder deine Eingaben noch deinen Bearbeitungsstand. Ein Klick auf eine Push-Meldung überschreibt niemals einen laufenden Entwurf.
           </p>
-          <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 gap-4 text-sm">
+          <div class="space-top-four space-padding-top-four border-top border-muted layout-grid layout-columns-two layout-gap-four type-body">
             <div>
-              <div class="text-xs text-slate-500">Lokale Einträge</div>
-              <div class="mt-0.5 text-lg font-bold text-slate-900 tabular-nums">${entries.length}</div>
+              <div class="type-small text-muted">Lokale Einträge</div>
+              <div class="space-top-half type-large type-bold text-heading type-tabular">${entries.length}</div>
             </div>
             <div>
-              <div class="text-xs text-slate-500">Push-Erinnerungen</div>
-              <div class="mt-0.5 text-lg font-bold text-slate-900 tabular-nums">${
+              <div class="type-small text-muted">Push-Erinnerungen</div>
+              <div class="space-top-half type-large type-bold text-heading type-tabular">${
                 state.config?.push_enabled
                   ? `${state.config.planned_count ?? state.config.daily_count}/Tag`
                   : 'Inaktiv'
@@ -256,10 +256,10 @@ function renderFormView() {
           </div>
         </div>
 
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h2 class="text-base font-bold text-slate-900">Letzte Einträge</h2>
-            <button type="button" data-action="go-history" class="text-xs font-semibold text-blue-600 hover:underline min-h-[36px] px-2">Alle ansehen</button>
+        <div class="surface-white border-default border-light radius-large space-pad-five sm-space-pad-six">
+          <div class="layout-flex align-center justify-between space-padding-bottom-three border-bottom border-muted">
+            <h2 class="type-standard type-bold text-heading">Letzte Einträge</h2>
+            <button type="button" data-action="go-history" class="type-small type-semibold text-accent action-hover-underline compact-control-height space-x-two">Alle ansehen</button>
           </div>
           <div>${recentHtml}</div>
         </div>
@@ -273,17 +273,17 @@ function renderHistoryView() {
 
   const listHtml =
     entries.length === 0
-      ? `<div class="py-12 text-center">
-           <p class="text-sm font-medium text-slate-700">Noch keine lokalen Einträge vorhanden.</p>
-           <p class="mt-1 text-xs text-slate-500">Speichere deinen ersten Check-in im Tab „Formular“.</p>
+      ? `<div class="space-y-twelve text-centered">
+           <p class="type-body type-medium text-main">Noch keine lokalen Einträge vorhanden.</p>
+           <p class="space-top-one type-small text-muted">Speichere deinen ersten Check-in im Tab „Formular“.</p>
          </div>`
       : entries
           .map(
             (e) => `
-          <article class="py-4 border-b border-slate-100 last:border-b-0 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 tabular-nums">
-                <span class="font-mono text-slate-700">${escapeHtml(
+          <article class="space-y-four border-bottom border-muted last-no-border layout-flex layout-column sm-layout-row sm-align-start justify-between layout-gap-three">
+            <div class="min-width-zero layout-grow">
+              <div class="layout-flex layout-wrap align-center layout-gap-x layout-gap-y type-small text-muted type-tabular">
+                <span class="type-mono text-main">${escapeHtml(
                   formatIsoLocal(e.created_at, config?.timezone)
                 )}</span>
                 <span aria-hidden="true">·</span>
@@ -292,16 +292,16 @@ function renderHistoryView() {
                 <span>Energie ${e.energy_score}/5</span>
                 ${
                   e.triggered_by_push
-                    ? '<span aria-hidden="true">·</span><span class="text-blue-700 font-medium">Push-Impuls</span>'
+                    ? '<span aria-hidden="true">·</span><span class="text-accent-strong type-medium">Push-Impuls</span>'
                     : ''
                 }
               </div>
-              <h3 class="mt-1 text-sm font-semibold text-slate-900">${escapeHtml(
+              <h3 class="space-top-one type-body type-semibold text-heading">${escapeHtml(
                 e.activity || 'Ohne Tätigkeitsangabe'
               )}</h3>
               ${
                 e.note
-                  ? `<p class="mt-1 text-sm text-slate-600 whitespace-pre-wrap">${escapeHtml(e.note)}</p>`
+                  ? `<p class="space-top-one type-body text-secondary text-preserve">${escapeHtml(e.note)}</p>`
                   : ''
               }
             </div>
@@ -309,40 +309,40 @@ function renderHistoryView() {
               type="button"
               data-action="delete-entry"
               data-id="${escapeHtml(e.id)}"
-              class="self-start min-h-[44px] px-3 text-xs font-medium text-rose-700 hover:bg-rose-50 rounded-lg transition-colors shrink-0"
+              class="align-self-start control-height space-x-three type-small type-medium text-danger action-hover-danger-subtle radius-small action-transition no-shrink"
             >Löschen</button>
           </article>`
           )
           .join('');
 
   return `
-    <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+    <section class="surface-white border-default border-light radius-large space-pad-five sm-space-pad-six">
+      <div class="layout-flex layout-column sm-layout-row sm-align-center justify-between layout-gap-four space-padding-bottom-four border-bottom border-muted">
         <div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Lokaler Verlauf</h1>
-          <p class="mt-1 text-sm text-slate-600 tabular-nums">${entries.length} Einträge lokal in IndexedDB gespeichert.</p>
+          <h1 class="type-title sm-type-title type-bold type-tight text-heading">Lokaler Verlauf</h1>
+          <p class="space-top-one type-body text-secondary type-tabular">${entries.length} Einträge lokal in IndexedDB gespeichert.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="layout-flex layout-wrap align-center layout-gap-two">
           <button
             type="button"
             data-action="export-json"
             ${entries.length === 0 ? 'disabled' : ''}
-            class="min-h-[44px] px-4 py-2 text-xs font-semibold text-slate-800 bg-slate-100 rounded-xl hover:bg-slate-200 disabled:opacity-40 transition-colors"
+            class="control-height space-x-four space-y-two type-small type-semibold text-strong surface-muted radius-medium action-hover-muted action-disabled-40 action-transition"
           >JSON exportieren</button>
           ${
             confirmDeleteHistory
-              ? `<button type="button" data-action="confirm-clear-history" class="min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-rose-600 rounded-xl hover:bg-rose-700 transition-colors">Wirklich alle löschen</button>
-                 <button type="button" data-action="cancel-clear-history" class="min-h-[44px] px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Abbrechen</button>`
+              ? `<button type="button" data-action="confirm-clear-history" class="control-height space-x-four space-y-two type-small type-semibold text-inverse surface-danger radius-medium action-hover-danger action-transition">Wirklich alle löschen</button>
+                 <button type="button" data-action="cancel-clear-history" class="control-height space-x-three space-y-two type-small type-medium text-secondary action-hover-subtle radius-medium">Abbrechen</button>`
               : `<button
                   type="button"
                   data-action="ask-clear-history"
                   ${entries.length === 0 ? 'disabled' : ''}
-                  class="min-h-[44px] px-4 py-2 text-xs font-medium text-rose-700 bg-rose-50 rounded-xl hover:bg-rose-100 disabled:opacity-40 transition-colors"
+                  class="control-height space-x-four space-y-two type-small type-medium text-danger surface-danger-subtle radius-medium action-hover-danger-light action-disabled-40 action-transition"
                 >Alle löschen</button>`
           }
         </div>
       </div>
-      <div class="mt-2">${listHtml}</div>
+      <div class="space-top-two">${listHtml}</div>
     </section>
   `;
 }
@@ -364,79 +364,79 @@ function renderScheduleView() {
 
   const triggerRowsHtml =
     triggers.length === 0
-      ? `<div class="py-10 text-center text-sm text-slate-500">
+      ? `<div class="space-y-ten text-centered type-body text-muted">
            Noch keine Trigger geplant. Aktiviere Push-Erinnerungen oder erstelle eine Zeitplan-Vorschau.
          </div>`
       : triggers
           .map((t) => {
             const st = statusLabel(t.status);
             return `
-            <div class="py-3 border-b border-slate-100 last:border-b-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="space-y-three border-bottom border-muted last-no-border layout-flex layout-column sm-layout-row sm-align-center justify-between layout-gap-two">
               <div>
-                <div class="text-sm font-semibold text-slate-900 font-mono tabular-nums">
+                <div class="type-body type-semibold text-heading type-mono type-tabular">
                   ${escapeHtml(formatIsoLocal(t.scheduled_at, config.timezone))}
                 </div>
-                <div class="text-xs text-slate-500 font-mono tabular-nums">
+                <div class="type-small text-muted type-mono type-tabular">
                   ${escapeHtml(formatIsoUtcShort(t.scheduled_at))}
                 </div>
               </div>
-              <div class="flex items-center gap-3 text-xs">
-                <span class="font-semibold ${st.colorClass}">${escapeHtml(st.text)}</span>
-                <span class="text-slate-400 tabular-nums">Versuche: ${t.attempt_count}</span>
+              <div class="layout-flex align-center layout-gap-three type-small">
+                <span class="type-semibold ${st.colorClass}">${escapeHtml(st.text)}</span>
+                <span class="text-muted-light type-tabular">Versuche: ${t.attempt_count}</span>
               </div>
             </div>`;
           })
           .join('');
 
   return `
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <section class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
-        <div class="pb-4 border-b border-slate-100">
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Zeitfenster & Jitter-Planung</h1>
-          <p class="mt-1 text-sm text-slate-600">Zufällige Verteilung innerhalb gleich großer Slots mit optionalem Mindestabstand.</p>
+    <div class="layout-grid layout-columns-one lg-layout-columns layout-gap-six align-start">
+      <section class="lg-layout-span-six surface-white border-default border-light radius-large space-pad-five sm-space-pad-six">
+        <div class="space-padding-bottom-four border-bottom border-muted">
+          <h1 class="type-title sm-type-title type-bold type-tight text-heading">Zeitfenster & Jitter-Planung</h1>
+          <p class="space-top-one type-body text-secondary">Zufällige Verteilung innerhalb gleich großer Slots mit optionalem Mindestabstand.</p>
         </div>
 
         ${
           !capabilities.isSupported && capabilities.reason
-            ? `<div class="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+            ? `<div class="space-top-four space-pad-three-half radius-medium surface-warning-subtle border-default border-warning-light type-small text-warning-dark type-relaxed">
                 <strong>Push-Hinweis:</strong> ${escapeHtml(capabilities.reason)}
               </div>`
             : capabilities.reason
-              ? `<div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed">
+              ? `<div class="space-top-four space-pad-three-half radius-medium surface-subtle border-default border-light type-small text-main type-relaxed">
                   ${escapeHtml(capabilities.reason)}
                 </div>`
               : ''
         }
 
-        <form id="schedule-form" class="mt-5 space-y-4">
-          <div class="grid grid-cols-2 gap-4">
+        <form id="schedule-form" class="space-top-five stack-gap-four">
+          <div class="layout-grid layout-columns-two layout-gap-four">
             <div>
-              <label for="sched-start" class="block text-xs font-semibold text-slate-700 mb-1.5">Startzeit</label>
+              <label for="sched-start" class="display-block type-small type-semibold text-main space-bottom-one-half">Startzeit</label>
               <input
                 id="sched-start"
                 name="start_time"
                 type="time"
                 value="${startStr}"
-                class="w-full min-h-[44px] px-3 py-2 text-sm font-mono tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600"
+                class="widtheight-full control-height space-x-three space-y-two type-body type-mono type-tabular surface-subtle border-default border-light radius-medium action-focus-none action-focus-ring focus:ring-blue-600"
               />
             </div>
             <div>
-              <label for="sched-end" class="block text-xs font-semibold text-slate-700 mb-1.5">Endzeit</label>
+              <label for="sched-end" class="display-block type-small type-semibold text-main space-bottom-one-half">Endzeit</label>
               <input
                 id="sched-end"
                 name="end_time"
                 type="time"
                 value="${endStr}"
-                class="w-full min-h-[44px] px-3 py-2 text-sm font-mono tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600"
+                class="widtheight-full control-height space-x-three space-y-two type-body type-mono type-tabular surface-subtle border-default border-light radius-medium action-focus-none action-focus-ring focus:ring-blue-600"
               />
             </div>
           </div>
 
-          <p class="text-xs text-slate-500 tabular-nums">Fensterdauer: ${escapeHtml(windowSummary)}</p>
+          <p class="type-small text-muted type-tabular">Fensterdauer: ${escapeHtml(windowSummary)}</p>
 
-          <div class="grid grid-cols-2 gap-4">
+          <div class="layout-grid layout-columns-two layout-gap-four">
             <div>
-              <label for="sched-count" class="block text-xs font-semibold text-slate-700 mb-1.5">Gewünschte Anzahl / Tag</label>
+              <label for="sched-count" class="display-block type-small type-semibold text-main space-bottom-one-half">Gewünschte Anzahl / Tag</label>
               <input
                 id="sched-count"
                 name="daily_count"
@@ -444,11 +444,11 @@ function renderScheduleView() {
                 min="1"
                 max="48"
                 value="${config.daily_count}"
-                class="w-full min-h-[44px] px-3 py-2 text-sm font-mono tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600"
+                class="widtheight-full control-height space-x-three space-y-two type-body type-mono type-tabular surface-subtle border-default border-light radius-medium action-focus-none action-focus-ring focus:ring-blue-600"
               />
             </div>
             <div>
-              <label for="sched-gap" class="block text-xs font-semibold text-slate-700 mb-1.5">Mindestabstand (Min.)</label>
+              <label for="sched-gap" class="display-block type-small type-semibold text-main space-bottom-one-half">Mindestabstand (Min.)</label>
               <input
                 id="sched-gap"
                 name="min_gap_minutes"
@@ -456,25 +456,25 @@ function renderScheduleView() {
                 min="0"
                 max="720"
                 value="${config.min_gap_minutes}"
-                class="w-full min-h-[44px] px-3 py-2 text-sm font-mono tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600"
+                class="widtheight-full control-height space-x-three space-y-two type-body type-mono type-tabular surface-subtle border-default border-light radius-medium action-focus-none action-focus-ring focus:ring-blue-600"
               />
             </div>
           </div>
 
           <div>
-            <label for="sched-tz" class="block text-xs font-semibold text-slate-700 mb-1.5">IANA-Zeitzone</label>
+            <label for="sched-tz" class="display-block type-small type-semibold text-main space-bottom-one-half">IANA-Zeitzone</label>
             <select
               id="sched-tz"
               name="timezone"
-              class="w-full min-h-[44px] px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600"
+              class="widtheight-full control-height space-x-three space-y-two type-body surface-subtle border-default border-light radius-medium action-focus-none action-focus-ring focus:ring-blue-600"
             >${tzOptions.join('')}</select>
           </div>
 
-          <div class="pt-2 flex flex-wrap items-center gap-3">
+          <div class="space-padding-top-two layout-flex layout-wrap align-center layout-gap-three">
             <button
               type="submit"
               ${busyAction === 'sync' ? 'disabled' : ''}
-              class="flex-1 sm:flex-none min-h-[44px] px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-colors cursor-pointer"
+              class="layout-grow sm-layout-fixed control-height space-x-five space-y-two-half type-body type-semibold text-inverse surface-accent radius-medium action-hover-accent action-disabled-50 action-transition cursor-action"
             >${
               busyAction === 'sync'
                 ? 'Wird geplant…'
@@ -487,42 +487,42 @@ function renderScheduleView() {
               type="button"
               data-action="preview-schedule"
               ${busyAction === 'preview' ? 'disabled' : ''}
-              class="min-h-[44px] px-4 py-2.5 text-sm font-medium text-slate-800 bg-slate-100 rounded-xl hover:bg-slate-200 disabled:opacity-50 transition-colors cursor-pointer"
+              class="control-height space-x-four space-y-two-half type-body type-medium text-strong surface-muted radius-medium action-hover-muted action-disabled-50 action-transition cursor-action"
             >Vorschau berechnen</button>
           </div>
         </form>
 
-        <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-          <span class="tabular-nums">Gewünscht: <strong>${config.daily_count}</strong> · Geplant: <strong>${
+        <div class="space-top-five space-padding-top-four border-top border-muted layout-flex layout-wrap align-center justify-between layout-gap-two type-small text-secondary">
+          <span class="type-tabular">Gewünscht: <strong>${config.daily_count}</strong> · Geplant: <strong>${
             config.planned_count ?? '—'
           }</strong></span>
           ${
             plannedDiffers
-              ? '<span class="text-amber-700 font-medium">Durch Mindestabstand begrenzt</span>'
+              ? '<span class="text-warning type-medium">Durch Mindestabstand begrenzt</span>'
               : ''
           }
         </div>
       </section>
 
-      <section class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+      <section class="lg-layout-span-six surface-white border-default border-light radius-large space-pad-five sm-space-pad-six">
+        <div class="layout-flex layout-wrap align-center justify-between layout-gap-three space-padding-bottom-four border-bottom border-muted">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">${
+            <h2 class="type-large type-bold text-heading">${
               isPreviewTriggers ? 'Berechnete Slot-Vorschau' : 'Geplante Trigger'
             }</h2>
-            <p class="text-xs text-slate-500">Anzeige in ${escapeHtml(config.timezone)} und UTC.</p>
+            <p class="type-small text-muted">Anzeige in ${escapeHtml(config.timezone)} und UTC.</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="layout-flex align-center layout-gap-two">
             ${
               config.push_enabled
                 ? `<button type="button" data-action="send-test-push" ${
                     busyAction === 'test-push' ? 'disabled' : ''
-                  } class="min-h-[44px] px-3.5 py-2 text-xs font-semibold text-blue-700 bg-blue-50 rounded-xl hover:bg-blue-100 disabled:opacity-50">Test-Push</button>`
+                  } class="control-height space-x-three-half space-y-two type-small type-semibold text-accent-strong surface-accent-subtle radius-medium action-hover-accent-subtle action-disabled-50">Test-Push</button>`
                 : ''
             }
           </div>
         </div>
-        <div class="mt-2">${triggerRowsHtml}</div>
+        <div class="space-top-two">${triggerRowsHtml}</div>
       </section>
     </div>
   `;
@@ -557,39 +557,39 @@ function renderDeviceView() {
   const checkRows = checks
     .map(
       (c) => `
-      <div class="py-3 border-b border-slate-100 last:border-b-0 flex items-center justify-between gap-4 text-sm">
-        <span class="text-slate-700">${escapeHtml(c.label)}</span>
-        <span class="font-medium ${c.ok ? 'text-emerald-700' : 'text-amber-700'}">${escapeHtml(c.text)}</span>
+      <div class="space-y-three border-bottom border-muted last-no-border layout-flex align-center justify-between layout-gap-four type-body">
+        <span class="text-main">${escapeHtml(c.label)}</span>
+        <span class="type-medium ${c.ok ? 'text-success' : 'text-warning'}">${escapeHtml(c.text)}</span>
       </div>`
     )
     .join('');
 
   return `
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <section class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Gerät & Systemprüfung</h1>
-        <p class="mt-1 text-sm text-slate-600">Voraussetzungen gemäß PoC-Spezifikation für plattformübergreifendes Web-Push.</p>
-        <div class="mt-4">${checkRows}</div>
+    <div class="layout-grid layout-columns-one lg-layout-columns layout-gap-six align-start">
+      <section class="lg-layout-span-six surface-white border-default border-light radius-large space-pad-five sm-space-pad-six">
+        <h1 class="type-title sm-type-title type-bold type-tight text-heading">Gerät & Systemprüfung</h1>
+        <p class="space-top-one type-body text-secondary">Voraussetzungen gemäß PoC-Spezifikation für plattformübergreifendes Web-Push.</p>
+        <div class="space-top-four">${checkRows}</div>
       </section>
 
-      <section class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-5">
+      <section class="lg-layout-span-six surface-white border-default border-light radius-large space-pad-five sm-space-pad-six stack-gap-five">
         <div>
-          <h2 class="text-lg font-bold text-slate-900">Geräte-Authentifizierung</h2>
-          <p class="mt-1 text-xs text-slate-500">Kein Benutzerkonto oder Passwort. Zugriff erfolgt ausschließlich per lokal erzeugtem Bearer-Secret.</p>
-          <dl class="mt-3 space-y-2 text-xs">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 py-2 border-b border-slate-100">
-              <dt class="text-slate-500">Geräte-ID</dt>
-              <dd class="font-mono text-slate-800 break-all">${escapeHtml(identity?.device_id || '—')}</dd>
+          <h2 class="type-large type-bold text-heading">Geräte-Authentifizierung</h2>
+          <p class="space-top-one type-small text-muted">Kein Benutzerkonto oder Passwort. Zugriff erfolgt ausschließlich per lokal erzeugtem Bearer-Secret.</p>
+          <dl class="space-top-three stack-gap-two type-small">
+            <div class="layout-flex layout-column sm-layout-row sm-align-center justify-between layout-gap-one space-y-two border-bottom border-muted">
+              <dt class="text-muted">Geräte-ID</dt>
+              <dd class="type-mono text-strong text-break-all">${escapeHtml(identity?.device_id || '—')}</dd>
             </div>
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 py-2 border-b border-slate-100">
-              <dt class="text-slate-500">Geräte-Secret (nur lokal)</dt>
-              <dd class="flex items-center gap-2 font-mono text-slate-800">
-                <span class="break-all">${
+            <div class="layout-flex layout-column sm-layout-row sm-align-center justify-between layout-gap-one space-y-two border-bottom border-muted">
+              <dt class="text-muted">Geräte-Secret (nur lokal)</dt>
+              <dd class="layout-flex align-center layout-gap-two type-mono text-strong">
+                <span class="text-break-all">${
                   showSecret
                     ? escapeHtml(identity?.device_secret || '—')
                     : '••••••••••••••••••••••••••••••••'
                 }</span>
-                <button type="button" data-action="toggle-secret" class="font-sans text-xs font-semibold text-blue-600 hover:underline min-h-[36px] px-2 shrink-0">${
+                <button type="button" data-action="toggle-secret" class="type-sans type-small type-semibold text-accent action-hover-underline compact-control-height space-x-two no-shrink">${
                   showSecret ? 'Verbergen' : 'Anzeigen'
                 }</button>
               </dd>
@@ -597,19 +597,19 @@ function renderDeviceView() {
           </dl>
         </div>
 
-        <div class="pt-2 border-t border-slate-100">
-          <h3 class="text-sm font-bold text-slate-900">Erinnerungen deaktivieren & löschen</h3>
-          <p class="mt-1 text-xs text-slate-600 leading-relaxed">
+        <div class="space-padding-top-two border-top border-muted">
+          <h3 class="type-body type-bold text-heading">Erinnerungen deaktivieren & löschen</h3>
+          <p class="space-top-one type-small text-secondary type-relaxed">
             Entfernt Gerätedatensatz und zukünftige Trigger auf dem Server und meldet die lokale PushSubscription ab. Deine lokalen Formulareinträge bleiben erhalten.
           </p>
-          <div class="mt-3 flex flex-wrap items-center gap-2">
+          <div class="space-top-three layout-flex layout-wrap align-center layout-gap-two">
             ${
               confirmDeleteDevice
-                ? `<button type="button" data-action="confirm-delete-device" class="min-h-[44px] px-4 py-2 text-xs font-semibold text-white bg-rose-600 rounded-xl hover:bg-rose-700">Jetzt endgültig löschen</button>
-                   <button type="button" data-action="cancel-delete-device" class="min-h-[44px] px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Abbrechen</button>`
+                ? `<button type="button" data-action="confirm-delete-device" class="control-height space-x-four space-y-two type-small type-semibold text-inverse surface-danger radius-medium action-hover-danger">Jetzt endgültig löschen</button>
+                   <button type="button" data-action="cancel-delete-device" class="control-height space-x-three space-y-two type-small type-medium text-secondary action-hover-subtle radius-medium">Abbrechen</button>`
                 : `<button type="button" data-action="ask-delete-device" ${
                     !config?.push_enabled ? 'disabled' : ''
-                  } class="min-h-[44px] px-4 py-2 text-xs font-semibold text-rose-700 bg-rose-50 rounded-xl hover:bg-rose-100 disabled:opacity-40">Erinnerungen deaktivieren</button>`
+                  } class="control-height space-x-four space-y-two type-small type-semibold text-danger surface-danger-subtle radius-medium action-hover-danger-light action-disabled-40">Erinnerungen deaktivieren</button>`
             }
           </div>
         </div>
@@ -621,10 +621,10 @@ function renderDeviceView() {
 function renderIOSGuideModal() {
   if (!state.showIOSGuide) return '';
   return `
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-      <div class="w-full max-w-sm rounded-2xl bg-white p-6 border border-slate-200 shadow-xl">
-        <h3 class="text-lg font-bold text-slate-900">Auf iPhone / iPad installieren</h3>
-        <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+    <div class="position-fixed position-inset layer-modal layout-flex align-center justify-center surface-dark/50 backdrop-small space-pad-four">
+      <div class="widtheight-full layout-small radius-large surface-white space-pad-six border-default border-light shadow-extra">
+        <h3 class="type-large type-bold text-heading">Auf iPhone / iPad installieren</h3>
+        <p class="space-top-two type-body text-secondary type-relaxed">
           1. Tippe in der Safari-Symbolleiste auf <strong>Teilen</strong>.<br />
           2. Wähle <strong>Zum Home-Bildschirm</strong>.<br />
           3. Öffne ImpulsLog vom Home-Bildschirm, um Web-Push zu aktivieren.
@@ -632,7 +632,7 @@ function renderIOSGuideModal() {
         <button
           type="button"
           data-action="close-ios-guide"
-          class="mt-5 w-full min-h-[44px] rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors"
+          class="space-top-five widtheight-full control-height radius-medium surface-dark text-inverse type-body type-semibold action-hover-dark action-transition"
         >Verstanden</button>
       </div>
     </div>
@@ -657,10 +657,10 @@ function render() {
         type="button"
         data-action="nav-tab"
         data-tab="${t.id}"
-        class="min-h-[44px] px-1 text-sm font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
+        class="control-height space-x-one type-body type-medium text-nowrap no-shrink border-bottom-strong action-transition cursor-action ${
           state.activeTab === t.id
-            ? 'border-blue-600 text-slate-900'
-            : 'border-transparent text-slate-600 hover:text-slate-900'
+            ? 'border-default-accent text-heading'
+            : 'border-topransparent text-secondary action-hover-heading'
         }"
       >${t.label}</button>`
     )
@@ -673,12 +673,12 @@ function render() {
         type="button"
         data-action="nav-tab"
         data-tab="${t.id}"
-        class="flex flex-col items-center justify-center min-h-[44px] py-1 transition-colors ${
-          state.activeTab === t.id ? 'text-blue-600' : 'text-slate-500 hover:text-slate-800'
+        class="layout-flex layout-column align-center justify-center control-height space-y-one action-transition ${
+          state.activeTab === t.id ? 'text-accent' : 'text-muted action-hover-strong'
         }"
       >
         ${navIconSvg(t.id)}
-        <span class="text-[11px] font-medium tracking-tight mt-0.5">${t.label}</span>
+        <span class="type-caption type-medium type-tight space-top-half">${t.label}</span>
       </button>`
     )
     .join('');
@@ -690,40 +690,40 @@ function render() {
   else viewHtml = renderDeviceView();
 
   const bannerHtml = state.banner
-    ? `<div class="mb-5 px-4 py-3 rounded-xl text-sm border ${
+    ? `<div class="space-bottom-five space-x-four space-y-three radius-medium type-body border-default ${
         state.banner.type === 'error'
-          ? 'bg-rose-50 border-rose-200 text-rose-900'
-          : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+          ? 'surface-danger-subtle border-danger-light text-danger-dark'
+          : 'surface-success-subtle border-success-light text-success-dark'
       }">${escapeHtml(state.banner.message)}</div>`
     : '';
 
   const offlineHtml = !state.pwa.isOnline
-    ? `<div class="fixed bottom-20 md:bottom-5 left-4 z-50 px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold shadow-lg">
+    ? `<div class="position-fixed position-bottom-large md-position-bottom position-left-four layer-modal space-x-three-half space-y-two radius-medium surface-warning text-inverse type-small type-semibold shadow-large">
          Offline-Modus – lokale Formularspeicherung aktiv
        </div>`
     : '';
 
   root.innerHTML = `
-    <div class="min-h-screen flex flex-col">
-      <header class="sticky top-0 z-30 h-14 md:h-16 bg-white/90 backdrop-blur-md border-b border-slate-200">
-        <div class="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-8">
-          <a href="/" data-action="go-form" class="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0">ImpulsLog</a>
-          <nav class="hidden md:flex items-center gap-6" aria-label="Hauptnavigation">
+    <div class="page-min-height layout-flex layout-column">
+      <header class="position-sticky position-top-zero layer-header header-height md-nav-height surface-header backdrop-medium border-bottom border-light">
+        <div class="layout-wide layout-centered height-full space-x-four sm-space-x-six layout-flex align-center justify-between layout-gap-eight">
+          <a href="/" data-action="go-form" class="type-large type-bold type-tight text-heading text-nowrap no-shrink">ImpulsLog</a>
+          <nav class="hidden md-layout-flex align-center layout-gap-six" aria-label="Hauptnavigation">
             ${desktopNavHtml}
           </nav>
-          <div class="flex items-center shrink-0">
+          <div class="layout-flex align-center no-shrink">
             ${renderInstallActionHtml()}
           </div>
         </div>
       </header>
 
-      <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-6 pb-24 md:pb-12">
+      <main class="layout-grow layout-wide widtheight-full layout-centered space-x-four sm-space-x-six space-padding-top-six space-padding-bottom-large md-space-bottom">
         ${bannerHtml}
         ${viewHtml}
       </main>
 
-      <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe" aria-label="Mobile Navigation">
-        <div class="grid grid-cols-4 h-16 items-center">
+      <nav class="md-hidden position-fixed position-bottom-zero position-left-zero position-right-zero layer-navigation surface-navigation backdrop-medium border-top border-light safe-area-bottom" aria-label="Mobile Navigation">
+        <div class="layout-grid layout-columns-four nav-height align-center">
           ${mobileTabHtml}
         </div>
       </nav>
