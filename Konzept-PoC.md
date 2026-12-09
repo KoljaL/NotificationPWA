@@ -258,6 +258,63 @@ bis fünf Minuten.
 Für den PoC sind keine Queue, kein Broker und kein zusätzlicher
 Benutzerdienst erforderlich.
 
+### Lokale Entwicklung
+
+Voraussetzungen sind PHP mit PDO SQLite, OpenSSL und cURL sowie Composer.
+Die Anwendung benötigt keinen JavaScript-Build. Im Repository-Root:
+
+1. `cd api && composer install` ausführen.
+2. PHP-Backend samt `/api/*`-Routing starten:
+   `cd .. && php -S 127.0.0.1:8000 router.php`
+3. `http://127.0.0.1:8000` im Browser öffnen.
+
+Für Web-Push müssen beim PHP-Prozess die dauerhaft gleichen VAPID-Schlüssel
+und ein Kontakt als Umgebungsvariablen `VAPID_PUBLIC_KEY`,
+`VAPID_PRIVATE_KEY` und `VAPID_SUBJECT` gesetzt sein. `api/config.php` liest
+diese Werte. Für einen Web-Cron-Aufruf muss zusätzlich `CRON_SECRET` gesetzt
+sein. Der PHP-Entwicklungsserver ist nur für lokale Tests gedacht und wertet
+`.htaccess` nicht aus.
+
+### Bereitstellung und Scheduler
+
+Den Anwendungsinhalt in das Webroot oder ein Unterverzeichnis (zum Beispiel
+`/notification/`) hochladen. Benötigt werden Frontend und Backend gemeinsam:
+`index.html`, `sw.js`, `manifest.webmanifest`, `.htaccess`, `js/`, `css/`,
+`img/` und `api/`. Die Composer-Abhängigkeiten müssen in `api/vendor/`
+vorhanden sein. Es ist kein JavaScript-Build erforderlich.
+
+HTTPS ist erforderlich. `api/config.php` und `api/data.sqlite/` dürfen nicht
+direkt über HTTP erreichbar sein. `api/data.sqlite/` ist der in der
+PHP-Konfiguration eingestellte SQLite-Pfad; SQLite-Laufzeitdateien werden
+nicht mit Git übertragen.
+
+`api/send.php` muss alle ein bis fünf Minuten per Cron aufgerufen werden.
+Bevorzugt wird der CLI-Aufruf mit PHP. Bei einem Web-Cron muss
+`CRON_SECRET` konfiguriert sein; `/api/send.php` erwartet den Token als
+Query-Parameter `token` oder im Header `X-Cron-Token`. Bei einer Installation
+in einem Unterverzeichnis lautet der Pfad beispielsweise
+`/notification/api/send.php`. Ohne konfiguriertes Secret wird ein
+Web-Cron-Aufruf abgewiesen. Beim Einrichten des Web-Cron-Auftrags bei ALL-INKL
+müssen zusätzlich HTTP-Benutzername und HTTP-Passwort angegeben werden. Diese
+HTTP-Zugangsdaten sind getrennt vom `CRON_SECRET` zu konfigurieren und dürfen
+nicht in den Quellcode oder ins Repository übernommen werden. Ein manueller
+Scheduler-Aufruf aus der PWA ist nicht vorgesehen.
+
+### Upload mit der VS-Code-Erweiterung
+
+Für den Upload kann die VS-Code-Erweiterung (zum Beispiel
+`Natizyskunk.sftp`) verwendet werden. In `.vscode/sftp.json` muss `context`
+auf `.` zeigen, damit Frontend und `api/` gemeinsam übertragen werden;
+`remotePath` muss auf das Installationsverzeichnis auf dem Server zeigen.
+Bei Verbindung über Port 21 wird explizites FTPS verwendet, nicht
+SSH/SFTP.
+
+Zugangsdaten dürfen nicht eingecheckt oder hochgeladen werden.
+`.vscode/sftp.json` ist in Git ausgeschlossen. Den Upload über die
+Befehlspalette mit `SFTP: Upload Project` starten. Lokale SQLite-Datenbanken
+und Zugangsdaten nicht hochladen. Automatischer Upload beim Speichern und
+automatisches Löschen auf dem Server sollten deaktiviert bleiben.
+
 ## 12. Wartung und Löschung
 
 Beim Deaktivieren der Erinnerungen löscht die PWA:
