@@ -246,11 +246,11 @@ zugänglich sein. Kommunikation erfolgt nur über HTTPS.
 
 Einfach strukturierter Backend-Aufbau:
 
-- `/api.php` für die PWA-Schnittstelle,
-- `/send.php` für den Scheduler,
-- `/config.php`,
-- `/vendor/` für die PHP-Web-Push-Bibliothek,
-- `/data.sqlite/` als Datenbank
+- `/api/api.php` für die PWA-Schnittstelle unter `/api/*`,
+- `/api/send.php` für den Scheduler,
+- `/api/config.php`,
+- `/api/vendor/` für die PHP-Web-Push-Bibliothek,
+- `/api/data.sqlite/` als Datenbankverzeichnis
 
 SQLite verwendet WAL-Modus und Busy Timeout. Der Web-Cron läuft alle ein
 bis fünf Minuten.

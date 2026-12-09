@@ -4,10 +4,11 @@ const SHELL_ASSETS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/icon.svg',
-  '/pwa-192x192.png',
-  '/pwa-512x512.png',
-  '/apple-touch-icon.png',
+  '/img/icon.svg',
+  '/img/pwa-192x192.png',
+  '/img/pwa-512x512.png',
+  '/img/pwa-maskable-512x512.png',
+  '/img/apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -91,8 +92,8 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(title, {
       body,
       tag,
-      icon: '/pwa-192x192.png',
-      badge: '/pwa-192x192.png',
+      icon: '/img/pwa-192x192.png',
+      badge: '/img/pwa-192x192.png',
       data: { url },
     })
   );

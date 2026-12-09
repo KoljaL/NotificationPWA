@@ -7,8 +7,15 @@ use Minishlink\WebPush\WebPush;
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/lib/db.php';
 
-// Schutz beim Aufruf über Web-Cron
-if (PHP_SAPI !== 'cli' && CRON_SECRET !== '') {
+// Web-Cron requires a configured secret and a matching token.
+if (PHP_SAPI !== 'cli') {
+    if (CRON_SECRET === '') {
+        http_response_code(503);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'Web-Cron ist nicht konfiguriert']);
+        exit;
+    }
+
     $provided = (string) ($_GET['token'] ?? ($_SERVER['HTTP_X_CRON_TOKEN'] ?? ''));
     if (!hash_equals(CRON_SECRET, $provided)) {
         http_response_code(403);

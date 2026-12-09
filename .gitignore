@@ -1,11 +1,20 @@
 .vscode/sftp.json
+.vscode/sftp.json.updated
 
-# Lokale Umgebungsvariablen
+# Lokale Umgebungsvariablen und Serverzugangsdaten
 .env
 .env.*
 !.env.example
 
 # SQLite-Laufzeitdaten
+api/data/*.sqlite
+api/data/*.sqlite-*
+api/data/*.db
+api/data/*.db-*
+api/data.sqlite/*.sqlite
+api/data.sqlite/*.sqlite-*
+api/data.sqlite/*.db
+api/data.sqlite/*.db-*
 app/data.sqlite/*.sqlite
 app/data.sqlite/*.sqlite-*
 app/data.sqlite/*.db

@@ -1,0 +1,23 @@
+# Apache-Konfiguration für ImpulsLog PWA
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    RewriteRule ^(?:\.|README\.md$|Konzept-PoC\.md$|sftp\.md$|router\.php$) - [F,L]
+    RewriteRule ^api/(?:config\.php|composer\.(?:json|lock)|lib(?:/|$)|data(?:/|$)|data\.sqlite(?:/|$)|vendor(?:/|$)) - [F,L]
+
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    RewriteRule ^api(?:/.*)?$ api/api.php [QSA,L]
+    RewriteRule ^$ index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "^sw\.js$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+    </FilesMatch>
+</IfModule>
