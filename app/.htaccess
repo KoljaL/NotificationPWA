@@ -1,0 +1,22 @@
+# ALL-INKL Apache-Konfiguration für ImpulsLog PWA
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Authorization-Header für PHP-FPM / CGI auf ALL-INKL erhalten
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Interne Dateien vor direktem HTTP-Zugriff schützen
+    RewriteRule ^(config\.php|composer\.json|composer\.lock|Konzept-PoC\.md|package\.json|package-lock\.json|tsconfig\.json|vite\.config\.ts|eslint\.config\.js)$ - [F,L]
+    RewriteRule ^(lib|data\.sqlite|vendor|server|node_modules)/ - [F,L]
+
+    # /api/* Anfragen an /api.php weiterleiten
+    RewriteRule ^api(/.*)?$ api.php [QSA,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Service Worker aktuell halten
+    <FilesMatch "^sw\.js$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+    </FilesMatch>
+</IfModule>

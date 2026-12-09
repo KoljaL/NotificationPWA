@@ -6,6 +6,7 @@ Dieses Proof of Concept (PoC) ist eine plattformübergreifende PWA, die
 den Nutzer mit zufällig über einen gewählten Zeitraum verteilten
 Web-Push-Nachrichten an die Bearbeitung eines Formulars erinnert.
 Besonders auf die Nutzung auf Smartphones (Android/iOS) mit den gängigen Browsern (Firefox, Chorme, Safari) ausgelegt.
+Das Backend soll auf einem PHP Webspace (All-Inkl) lauffähog sein.
 
 Der Nutzer legt fest:
 
