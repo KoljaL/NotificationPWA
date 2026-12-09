@@ -224,11 +224,3 @@ export async function sendTestPush(identity) {
   return data;
 }
 
-export async function runSchedulerNow() {
-  const res = await fetch('/api/scheduler/run', { method: 'POST' });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error || 'Scheduler-Lauf fehlgeschlagen.');
-  }
-  return data;
-}

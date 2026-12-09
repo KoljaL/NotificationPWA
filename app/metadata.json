@@ -1,5 +1,0 @@
-{
-  "name": "ImpulsLog – Push-Erinnerungen PWA",
-  "description": "Datenschutzfreundliche PWA in Plain JS für zufällig im Tagesfenster verteilte Web-Push-Erinnerungen und lokale Formularerfassung in IndexedDB.",
-  "requestFramePermissions": []
-}
