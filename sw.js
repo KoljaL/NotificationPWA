@@ -88,21 +88,31 @@ self.addEventListener('push', (event) => {
   const body = payload.body || 'Zeit für einen kurzen Eintrag in deinem Formular.';
   const tag = payload.tag || 'impulslog-reminder';
   const url = new URL(payload.url || '?from=push', APP_URL).href;
+  const supportsActions = typeof Notification !== 'undefined' && Notification.maxActions >= 2;
+  const options = {
+    body,
+    tag,
+    icon: new URL('img/pwa-192x192.png', APP_URL).href,
+    badge: new URL('img/pwa-192x192.png', APP_URL).href,
+    data: { url },
+  };
+  if (supportsActions) {
+    options.actions = [
+      { action: 'open', title: 'Öffnen' },
+      { action: 'dismiss', title: 'Abbrechen' },
+    ];
+  } else {
+    options.navigate = url;
+  }
 
-  event.waitUntil(
-    self.registration.showNotification(title, {
-      body,
-      tag,
-      icon: new URL('img/pwa-192x192.png', APP_URL).href,
-      badge: new URL('img/pwa-192x192.png', APP_URL).href,
-      data: { url },
-    })
-  );
+  event.waitUntil(self.registration.showNotification(title, options));
 });
 
-// Focus existing window or open PWA; instruct app to open form only if draft won't be overwritten
+// Focus an existing app window or open a new one.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  if (event.action === 'dismiss') return;
+
   const targetUrl =
     (event.notification.data && event.notification.data.url) || new URL('?from=push', APP_URL).href;
 
@@ -115,7 +125,12 @@ self.addEventListener('notificationclick', (event) => {
 
       for (const client of clientsList) {
         if (client.url.startsWith(APP_URL) && 'focus' in client) {
-          await client.focus();
+          try {
+            await client.focus();
+          } catch (error) {
+            console.warn('App-Fenster konnte nicht fokussiert werden:', error);
+            continue;
+          }
           client.postMessage({ type: 'PUSH_OPEN_FORM', url: targetUrl });
           return;
         }
@@ -124,7 +139,11 @@ self.addEventListener('notificationclick', (event) => {
       if (self.clients.openWindow) {
         const openedClient = await self.clients.openWindow(targetUrl);
         if (openedClient && 'focus' in openedClient) {
-          await openedClient.focus();
+          try {
+            await openedClient.focus();
+          } catch (error) {
+            console.warn('Geöffnetes App-Fenster konnte nicht fokussiert werden:', error);
+          }
         }
       }
     })()

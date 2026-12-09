@@ -1,5 +1,12 @@
 const DB_NAME = 'impulslog-db';
 const DB_VERSION = 1;
+let draftWrite = Promise.resolve();
+
+function queueDraftWrite(operation) {
+  const next = draftWrite.then(operation, operation);
+  draftWrite = next;
+  return next;
+}
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
@@ -153,11 +160,11 @@ export async function saveDraft(draft) {
     id: 'active',
     updated_at: new Date().toISOString(),
   };
-  return putRecord('draft', next);
+  return queueDraftWrite(() => putRecord('draft', next));
 }
 
 export async function clearDraft() {
-  await deleteRecord('draft', 'active');
+  await queueDraftWrite(() => deleteRecord('draft', 'active'));
   return createEmptyDraft();
 }
 

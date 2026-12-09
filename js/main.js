@@ -64,18 +64,19 @@ function setBanner(type, message) {
   }, 5000);
 }
 
-function handlePushOpenForm() {
-  if (state.draft && state.draft.has_user_input) {
+async function handlePushOpenForm() {
+  try {
+    state.draft = await clearDraft();
     state.pushArrivalNote =
-      'Push-Signal empfangen – dein laufender Entwurf wurde beibehalten und nicht überschrieben.';
-    if (state.activeTab !== 'form') {
-      state.activeTab = 'form';
-    }
-  } else {
-    state.pushArrivalNote = 'Über Push-Erinnerung geöffnet – bereit für deinen Eintrag.';
+      'Über Push-Erinnerung geöffnet – ein neuer leerer Eintrag wurde gestartet. Ein ungespeicherter Entwurf wurde verworfen.';
     state.activeTab = 'form';
+    render();
+    return true;
+  } catch (error) {
+    console.error('Entwurf konnte beim Push-Aufruf nicht zurückgesetzt werden:', error);
+    setBanner('error', 'Der Entwurf konnte nicht zurückgesetzt werden. Bitte versuche es erneut.');
+    return false;
   }
-  render();
 }
 
 function navIconSvg(tab) {
@@ -236,9 +237,9 @@ function renderFormView() {
 
       <aside class="lg-layout-span-five stack-gap-six">
         <div class="surface-white border-default border-light radius-large space-pad-five sm-space-pad-six">
-          <h2 class="type-standard type-bold text-heading">Datenschutz & Entwurfsschutz</h2>
+          <h2 class="type-standard type-bold text-heading">Datenschutz & Entwurf</h2>
           <p class="space-top-one-half type-body text-secondary type-relaxed">
-            Das Backend kennt weder deine Eingaben noch deinen Bearbeitungsstand. Ein Klick auf eine Push-Meldung überschreibt niemals einen laufenden Entwurf.
+            Das Backend kennt weder deine Eingaben noch deinen Bearbeitungsstand. Ein Klick auf eine Push-Meldung startet einen neuen Eintrag und verwirft den ungespeicherten Entwurf.
           </p>
           <div class="space-top-four space-padding-top-four border-top border-muted layout-grid layout-columns-two layout-gap-four type-body">
             <div>
@@ -1008,7 +1009,10 @@ function setupEventListeners() {
     if (el.id === 'input-activity') {
       state.draft.activity = el.value;
       state.draft.has_user_input = Boolean(el.value.trim() || state.draft.note.trim());
-      void saveDraft(state.draft);
+      void saveDraft(state.draft).catch((error) => {
+        console.error('Entwurf konnte nicht gespeichert werden:', error);
+        setBanner('error', 'Der Entwurf konnte nicht lokal gespeichert werden.');
+      });
       const statusEl = document.getElementById('draft-status-text');
       if (statusEl) {
         statusEl.textContent = state.draft.has_user_input
@@ -1018,7 +1022,10 @@ function setupEventListeners() {
     } else if (el.id === 'input-note') {
       state.draft.note = el.value;
       state.draft.has_user_input = Boolean(state.draft.activity.trim() || el.value.trim());
-      void saveDraft(state.draft);
+      void saveDraft(state.draft).catch((error) => {
+        console.error('Entwurf konnte nicht gespeichert werden:', error);
+        setBanner('error', 'Der Entwurf konnte nicht lokal gespeichert werden.');
+      });
       const statusEl = document.getElementById('draft-status-text');
       if (statusEl) {
         statusEl.textContent = state.draft.has_user_input
@@ -1071,8 +1078,9 @@ async function bootstrap() {
   // Check if opened directly from push notification (?from=push)
   const params = new URLSearchParams(window.location.search);
   if (params.get('from') === 'push') {
-    handlePushOpenForm();
-    window.history.replaceState({}, '', new URL('../', import.meta.url));
+    if (await handlePushOpenForm()) {
+      window.history.replaceState({}, '', new URL('../', import.meta.url));
+    }
   }
 
   // Sync trigger list from server if push is enabled and subscription exists

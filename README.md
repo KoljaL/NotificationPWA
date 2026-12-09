@@ -39,9 +39,19 @@ darf.
 3. Ergänze bei Bedarf Tätigkeit oder Kontext sowie eine kurze Notiz.
 4. Tippe auf **Eintrag lokal speichern**.
 
-Ein nicht abgeschickter Entwurf wird auf dem Gerät zwischengespeichert. Eine
-Push-Meldung öffnet ImpulsLog und führt zum Formular. Ein bereits begonnener
-Entwurf bleibt dabei erhalten und wird nicht überschrieben.
+Ein nicht abgeschickter Entwurf wird auf dem Gerät zwischengespeichert. Ein
+Tipp auf eine Push-Meldung öffnet nach Möglichkeit das Formular für einen
+neuen, leeren Eintrag und verwirft den bisherigen ungespeicherten Entwurf.
+Gespeicherte Einträge bleiben erhalten. Falls die Meldung **Abbrechen** anbietet,
+schließt diese Aktion nur die aktuelle Meldung; spätere Erinnerungen bleiben
+geplant. Andernfalls lässt sich die Meldung über die Systemoberfläche verwerfen.
+
+Auf iOS/iPadOS benötigt Web-Push eine zum Home-Bildschirm hinzugefügte Web-App.
+Der Browser entscheidet, ob ein App-Fenster oder ein Tab geöffnet wird. Die
+Unterstützung für Aktionsbuttons und das Öffnen per Benachrichtigung hängt vom
+Browser ab. Ohne Unterstützung für Klickaktionen und direkte Navigation kann
+nur die Standard-Startseite geöffnet werden; das Zurücksetzen des Entwurfs
+beim Push-Klick ist dann nicht zuverlässig möglich.
 
 Unter **Verlauf** kannst du gespeicherte Einträge ansehen, einzeln löschen,
 alle Einträge löschen oder sie als JSON exportieren. Diese Einträge sind an

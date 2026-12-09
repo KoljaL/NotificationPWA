@@ -50,8 +50,18 @@ Der Service Worker:
 - empfängt Push-Nachrichten,
 - zeigt eine neutrale Benachrichtigung,
 - fokussiert ein bestehendes PWA-Fenster oder öffnet die PWA,
-- navigiert nur zur Formularansicht, wenn ein laufender Entwurf nicht
-  ersetzt wird.
+- öffnet nach Möglichkeit das Formular für einen neuen leeren Eintrag und
+  verwirft dabei den ungespeicherten Entwurf; gespeicherte Einträge bleiben,
+- bietet bei Unterstützung „Öffnen“ und „Abbrechen“ an; „Abbrechen“
+  schließt nur die aktuelle Meldung und verändert keine zukünftigen Trigger.
+
+Ohne Aktionsbuttons bleibt der Benachrichtigungstipp der Öffnungspfad; das
+Verwerfen erfolgt über die System-UI. Aktionsbuttons, direkte Navigation und
+Klickverarbeitung sind nicht überall verfügbar. Fehlen sowohl Klickverarbeitung
+als auch direkte Navigation, kann nur die Standard-Startseite geöffnet werden
+und das Zurücksetzen des Entwurfs ist nicht zuverlässig an den Push-Klick
+gekoppelt. Der Browser entscheidet, ob ein App-Fenster oder ein Tab geöffnet
+wird.
 
 ### Backend
 
