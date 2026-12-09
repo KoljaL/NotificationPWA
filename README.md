@@ -103,17 +103,33 @@ anderen Webservern müssen entsprechende Cache-Control-Header eingerichtet
 werden.
 
 Ein geöffneter Online-Client prüft nach der Registrierung, stündlich, beim
-Wiederverbinden und beim Sichtbarwerden auf Updates. Nach erfolgreicher
-Installation und Aktivierung lädt die App einmal automatisch neu, ohne
-Bestätigung. Beim ersten Einsatz des Service Workers erfolgt kein Reload.
+Wiederverbinden und beim Sichtbarwerden auf Updates. Zusätzlich prüft der
+Service Worker beim Empfang einer Push-Erinnerung und beim Öffnen einer
+Benachrichtigung; „Abbrechen“ startet keine weitere Prüfung. Anzeige und
+Öffnen warten nicht auf die Prüfung, und ein Fehler wird in der Konsole
+gemeldet, verhindert aber nicht die Erinnerung. Ein bereits installierter
+alter Worker führt diese zusätzlichen Prüfungen erst nach seinem ersten
+regulären Update selbst aus.
+Bei direkter Navigation statt eines Klick-Ereignisses greifen die bestehenden
+Updateprüfungen der geöffneten Seite.
+
+Die Prüfung ist ein Best-Effort-Versuch: Netzwerk, Browserunterstützung und
+begrenzte Hintergrundlaufzeit können sie oder die Zustellung verhindern.
+Eine erfolgreiche Prüfung bedeutet noch keine abgeschlossene Aktivierung.
+Nach erfolgreicher Installation und Aktivierung lädt ein bereits kontrolliertes
+App-Fenster einmal automatisch neu, ohne Bestätigung. Beim ersten Einsatz
+des Service Workers erfolgt kein Reload. Beim Öffnen kann daher zunächst die
+alte Version erscheinen, bevor sie gegebenenfalls automatisch aktualisiert wird.
 Ausstehende Entwurfsschreibvorgänge werden vor dem Reload abgeschlossen;
 der lokal in IndexedDB gespeicherte Entwurf wird anschließend wiederhergestellt.
 Bei einem Speicherfehler wird nicht automatisch neu geladen.
+Das Öffnen einer Push-Erinnerung verwirft den ungespeicherten Entwurf wie bisher.
 
 Offline bleiben bereits zwischengespeicherte App-Ressourcen verfügbar;
-API-Anfragen werden nicht vom App-Cache bedient. Geschlossene oder offline
-befindliche Geräte können ein Update erst bei einer späteren Online-Prüfung
-erhalten. Ein fehlgeschlagenes Vorladen verhindert die Aktivierung der neuen
-Version; die bisherige Version bleibt aktiv.
+API-Anfragen werden nicht vom App-Cache bedient. Auch bei geschlossener App
+kann der Worker nach einem Push ein Update prüfen und vorladen; ohne Fenster
+ist kein Reload nötig. Offline gelingt die Prüfung erst bei einer späteren
+Online-Gelegenheit. Ein fehlgeschlagenes Vorladen verhindert die Aktivierung
+der neuen Version; die bisherige Version bleibt aktiv.
 Bereits vor Einführung dieser Updatefunktion geöffnete Tabs müssen zunächst
 neu geladen werden, damit auch sie die regelmäßigen Updateprüfungen ausführen.

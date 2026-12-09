@@ -48,6 +48,7 @@ for (const basePath of ['/', '/notification/']) {
     const self = {
       registration: {
         scope,
+        update: async () => {},
         showNotification: async (title, options) => { notification = { title, options }; },
       },
       location: new URL(scope),
@@ -96,24 +97,25 @@ for (const basePath of ['/', '/notification/']) {
     });
     assert.equal(await response, 'offline page');
 
+    pending = [];
     handlers.push({
       data: { json: () => ({ url: '?from=push' }) },
-      waitUntil: (promise) => { pending = promise; },
+      waitUntil: (promise) => { pending.push(promise); },
     });
-    await pending;
+    await Promise.all(pending);
     assert.equal(notification.options.data.url, scope + '?from=push');
     assert.equal(notification.options.icon, scope + 'img/pwa-192x192.png');
     assert.equal(notification.options.navigate, scope + '?from=push');
     assert.equal(notification.options.actions, undefined);
 
     async function click(action) {
-      pending = undefined;
+      pending = [];
       handlers.notificationclick({
         action,
         notification: { close: () => { closeCount++; }, data: notification.options.data },
-        waitUntil: (promise) => { pending = promise; },
+        waitUntil: (promise) => { pending.push(promise); },
       });
-      if (pending) await pending;
+      await Promise.all(pending);
     }
 
     await click('');
@@ -121,14 +123,16 @@ for (const basePath of ['/', '/notification/']) {
     assert.equal(openedWindowFocused, true);
 
     Notification.maxActions = 1;
-    handlers.push({ waitUntil: (promise) => { pending = promise; } });
-    await pending;
+    pending = [];
+    handlers.push({ waitUntil: (promise) => { pending.push(promise); } });
+    await Promise.all(pending);
     assert.equal(notification.options.navigate, scope + '?from=push');
     assert.equal(notification.options.actions, undefined);
 
     Notification.maxActions = 2;
-    handlers.push({ waitUntil: (promise) => { pending = promise; } });
-    await pending;
+    pending = [];
+    handlers.push({ waitUntil: (promise) => { pending.push(promise); } });
+    await Promise.all(pending);
     assert.equal(notification.options.navigate, undefined);
     assert.equal(notification.options.actions.length, 2);
     assert.equal(notification.options.actions[0].action, 'open');
@@ -155,7 +159,7 @@ for (const basePath of ['/', '/notification/']) {
     assert.equal(closeCount, 4);
     assert.equal(focusCount, 2);
     assert.equal(openCount, 1);
-    assert.equal(pending, undefined);
+    assert.equal(pending.length, 0);
 
     availableClients = [{
       url: scope,
@@ -165,6 +169,103 @@ for (const basePath of ['/', '/notification/']) {
     await click('open');
     assert.equal(openCount, 2);
     assert.equal(openedUrl, scope + '?from=push');
+  });
+
+  test(`push and notification clicks check for updates independently under ${basePath}`, async () => {
+    const scope = `https://example.test${basePath}`;
+    const handlers = {};
+    const warnings = [];
+    const messages = [];
+    let update;
+    let updates = 0;
+    let shown = 0;
+    let opened = 0;
+    let focused = 0;
+    let closed = 0;
+    let clients = [];
+    const self = {
+      registration: {
+        scope,
+        update: () => { updates++; return update(); },
+        showNotification: async () => { shown++; },
+      },
+      addEventListener: (type, handler) => { handlers[type] = handler; },
+      clients: {
+        matchAll: async () => clients,
+        openWindow: async () => { opened++; },
+      },
+    };
+    vm.runInNewContext(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), {
+      self, URL, console: { warn: (...args) => warnings.push(args) },
+    });
+
+    const dispatch = (type, extra = {}) => {
+      const pending = [];
+      handlers[type]({
+        ...extra,
+        waitUntil: (promise) => { pending.push(promise); },
+      });
+      return pending;
+    };
+    const click = (action = '') => dispatch('notificationclick', {
+      action,
+      notification: { close: () => { closed++; }, data: { url: scope + '?from=push' } },
+    });
+
+    let resolveUpdate;
+    update = () => new Promise((resolve) => { resolveUpdate = resolve; });
+    let pending = dispatch('push');
+    assert.equal(updates, 1);
+    assert.equal(shown, 1);
+    assert.equal(pending.length, 2);
+    await pending[1];
+    resolveUpdate();
+    await Promise.all(pending);
+
+    clients = [{
+      url: scope,
+      focus: async () => { focused++; },
+      postMessage: (message) => { messages.push(message); },
+    }];
+    pending = click('open');
+    assert.equal(updates, 2);
+    assert.equal(pending.length, 2);
+    await pending[1];
+    assert.equal(focused, 1);
+    assert.equal(messages[0].type, 'PUSH_OPEN_FORM');
+    resolveUpdate();
+    await Promise.all(pending);
+
+    clients = [];
+    pending = click();
+    assert.equal(updates, 3);
+    await pending[1];
+    assert.equal(opened, 1);
+    resolveUpdate();
+    await Promise.all(pending);
+
+    const failure = new Error('update unavailable');
+    update = () => Promise.reject(failure);
+    pending = dispatch('push');
+    await Promise.all(pending);
+    assert.equal(shown, 2);
+    pending = click('open');
+    await Promise.all(pending);
+    assert.equal(updates, 5);
+    assert.equal(opened, 2);
+    assert.equal(warnings.length, 2);
+    for (const warning of warnings) {
+      assert.match(warning[0], /Updateprüfung fehlgeschlagen/);
+      assert.equal(warning[1], failure);
+    }
+
+    const updatesBeforeDismiss = updates;
+    pending = click('dismiss');
+    assert.equal(pending.length, 0);
+    assert.equal(updates, updatesBeforeDismiss);
+    assert.equal(opened, 2);
+    assert.equal(focused, 1);
+    assert.equal(closed, 4);
   });
 }
 

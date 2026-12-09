@@ -182,7 +182,8 @@ Außerhalb des Projekts:
 ### [sw.js](sw.js)
 
 - **Aufgabe:** Separat vom Seitenfenster ausgeführter Service Worker für
-  Offline-Nutzung, Cache-Versionierung, Push-Anzeige und Benachrichtigungsklicks.
+  Offline-Nutzung, Cache-Versionierung, Push-Anzeige, Benachrichtigungsklicks
+  und zusätzliche Updateprüfungen.
 - **Wann:**
   - `install`: Lädt die in `SHELL_ASSETS` aufgeführten Browserdateien vor.
     Erst nach erfolgreichem Vorladen wird `skipWaiting()` aufgerufen.
@@ -190,9 +191,11 @@ Außerhalb des Projekts:
   - `fetch`: Versucht für GET-Anfragen innerhalb der App zuerst das Netzwerk;
     bei einem Netzwerkfehler wird eine vorhandene Cache-Version verwendet.
     API-Anfragen sind ausdrücklich ausgenommen.
-  - `push`: Zeigt eine Benachrichtigung mit neutralem Text und App-Icon.
+  - `push`: Prüft auf Updates und zeigt parallel eine Benachrichtigung mit
+    neutralem Text und App-Icon.
   - `notificationclick`: Schließt die Meldung. „Abbrechen“ beendet nur diese
-    Aktion; sonst wird ein App-Fenster fokussiert oder neu geöffnet.
+    Aktion; sonst wird parallel zur Updateprüfung ein App-Fenster fokussiert
+    oder neu geöffnet.
 - **Abhängigkeiten:** Registrierung aus [js/pwa.js](js/pwa.js), Cache Storage,
   Clients- und Notification-APIs sowie alle Dateien aus `SHELL_ASSETS`.
   Diese Liste umfasst die HTML-, CSS-, JavaScript-, Manifest- und Bilddateien
@@ -200,6 +203,10 @@ Außerhalb des Projekts:
 - **Zusammenspiel:** Ein vorhandenes Fenster erhält `PUSH_OPEN_FORM`; ein neues
   Fenster wird üblicherweise mit `?from=push` geöffnet. Die eigentliche
   Entwurfsbereinigung übernimmt [js/main.js](js/main.js).
+  Updatefehler werden protokolliert und verhindern weder Anzeige noch Öffnen.
+  Eine Prüfung garantiert weder Zustellung noch Aktivierung; Netzwerk,
+  Browserunterstützung und Hintergrundlaufzeit begrenzen sie. Ein alter Worker
+  führt diese zusätzlichen Prüfungen erst nach seinem ersten regulären Update aus.
 - **Deployment:** Bei Änderungen an App-Ressourcen die Cache-Version im Worker
   erhöhen und zusammengehörige Dateien möglichst atomar veröffentlichen.
 
@@ -516,8 +523,9 @@ Externer Cronjob ruft api/send.php auf
     `-- SQLite: fällige Termine lesen und übernehmen
         `-- minishlink/web-push + HTTP-/Kryptografie-Abhängigkeiten
             `-- Push-Dienst des Browsers
-                `-- sw.js: push-Ereignis, Benachrichtigung anzeigen
+                `-- sw.js: push-Ereignis, Updateprüfung und Anzeige parallel
                     `-- Benutzer öffnet Benachrichtigung
+                        |-- sw.js: erneute Updateprüfung parallel zum Öffnen
                         |-- vorhandenes Fenster: PUSH_OPEN_FORM-Nachricht
                         `-- neues Fenster: URL mit ?from=push
                             `-- main.js + db.js: Entwurf leeren, Formular öffnen

@@ -1,6 +1,6 @@
 const APP_URL = self.registration.scope;
 const CACHE_PREFIX = `impulslog-shell-${encodeURIComponent(APP_URL)}-`;
-const CACHE_NAME = `${CACHE_PREFIX}v3`;
+const CACHE_NAME = `${CACHE_PREFIX}v4`;
 const SHELL_ASSETS = [
   './',
   'index.html',
@@ -76,6 +76,14 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
+async function checkForUpdate() {
+  try {
+    await self.registration.update();
+  } catch (error) {
+    console.warn('Service Worker Updateprüfung fehlgeschlagen:', error);
+  }
+}
+
 // Neutral Web Push handler (no form data ever sent by backend)
 self.addEventListener('push', (event) => {
   let payload = {};
@@ -108,6 +116,7 @@ self.addEventListener('push', (event) => {
     options.navigate = url;
   }
 
+  event.waitUntil(checkForUpdate());
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
@@ -115,6 +124,8 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   if (event.action === 'dismiss') return;
+
+  event.waitUntil(checkForUpdate());
 
   const targetUrl =
     (event.notification.data && event.notification.data.url) || new URL('?from=push', APP_URL).href;
