@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>ImpulsLog – Push-Erinnerungen PWA</title>
+    <title>NotificationPWA – Push-Erinnerungen PWA</title>
     <meta
       name="description"
       content="Datenschutzfreundliche PWA in Plain JS für zufällig im Tagesfenster verteilte Web-Push-Erinnerungen und lokale Formularerfassung in IndexedDB."
     />
-    <meta property="og:title" content="ImpulsLog – Push-Erinnerungen PWA" />
+    <meta property="og:title" content="NotificationPWA – Push-Erinnerungen PWA" />
     <meta
       property="og:description"
       content="Datenschutzfreundliche PWA in Plain JS für zufällig im Tagesfenster verteilte Web-Push-Erinnerungen und lokale Formularerfassung in IndexedDB."
@@ -17,14 +17,27 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="ImpulsLog" />
+    <meta name="apple-mobile-web-app-title" content="NotificationPWA" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./img/apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="./img/icon.svg" />
     <link rel="stylesheet" href="./css/index.css" />
+    <script src="./js/diagnostics.js"></script>
   </head>
   <body>
     <div id="app"></div>
+    <details id="diagnostics">
+      <summary>Diagnoseprotokoll</summary>
+      <div class="diagnostics-content">
+        <p>Lokales PoC-Protokoll mit UTC-Zeit und Version. Export vor dem Teilen auf sensible Inhalte prüfen.</p>
+        <div class="layout-flex layout-wrap layout-gap-two">
+          <button type="button" data-log-export>Logs exportieren (JSON)</button>
+          <button type="button" data-log-clear>Logs löschen</button>
+        </div>
+        <p data-log-status role="alert" hidden></p>
+        <pre data-log-output tabindex="0" aria-label="Diagnoseprotokoll"></pre>
+      </div>
+    </details>
     <script type="module" src="./js/main.js"></script>
   </body>
 </html>

@@ -6,6 +6,10 @@ const vm = require('node:vm');
 const { execFileSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
+const quietConsole = { info: () => {}, debug: () => {}, warn: () => {}, error: () => {} };
+const importDiagnostics = (self) => () => {
+  self.NotificationDiagnostics = { flush: async () => {} };
+};
 
 for (const basePath of ['/', '/notification/']) {
   test(`app resources resolve under ${basePath}`, () => {
@@ -76,7 +80,7 @@ for (const basePath of ['/', '/notification/']) {
       match: async (url) => url === scope + 'index.html' ? 'offline page' : undefined,
     };
     vm.runInNewContext(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), {
-      self, caches, URL, Notification, console: { warn: () => {} },
+      self, caches, URL, Notification, console: quietConsole, importScripts: importDiagnostics(self),
       fetch: async () => { throw new Error('offline'); },
     });
 
@@ -159,7 +163,7 @@ for (const basePath of ['/', '/notification/']) {
     assert.equal(closeCount, 4);
     assert.equal(focusCount, 2);
     assert.equal(openCount, 1);
-    assert.equal(pending.length, 0);
+    assert.equal(pending.length, 1);
 
     availableClients = [{
       url: scope,
@@ -196,7 +200,8 @@ for (const basePath of ['/', '/notification/']) {
       },
     };
     vm.runInNewContext(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), {
-      self, URL, console: { warn: (...args) => warnings.push(args) },
+      self, URL, console: { ...quietConsole, warn: (...args) => warnings.push(args) },
+      importScripts: importDiagnostics(self),
     });
 
     const dispatch = (type, extra = {}) => {
@@ -261,7 +266,7 @@ for (const basePath of ['/', '/notification/']) {
 
     const updatesBeforeDismiss = updates;
     pending = click('dismiss');
-    assert.equal(pending.length, 0);
+    assert.equal(pending.length, 1);
     assert.equal(updates, updatesBeforeDismiss);
     assert.equal(opened, 2);
     assert.equal(focused, 1);
@@ -276,7 +281,7 @@ test('push form opening clears the draft for direct and existing clients', async
   let replacedUrl;
   let failClear = false;
   const context = {
-    URL, URLSearchParams, console: { error: () => {} },
+    URL, URLSearchParams, console: quietConsole,
     createEmptyDraft: () => ({ ...emptyDraft }),
     detectPushCapabilities: () => ({}),
     ensureDeviceIdentity: async () => ({}),
@@ -432,7 +437,7 @@ test('service worker refreshes successful app responses and falls back offline',
     skipWaiting: async () => { skipped++; },
   };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), {
-    self, URL, console, caches: { open: async () => cache },
+    self, URL, console: quietConsole, importScripts: importDiagnostics(self), caches: { open: async () => cache },
     fetch: async () => {
       if (networkResponse instanceof Error) throw networkResponse;
       return networkResponse;
@@ -557,7 +562,7 @@ test('a controlled client does not reload when saving its draft fails', async ()
   const context = {
     window, navigator, URL,
     document: { addEventListener: () => {} },
-    console: { error: (...args) => errors.push(args), warn: () => {} },
+    console: { ...quietConsole, error: (...args) => errors.push(args) },
   };
   vm.runInNewContext(source + '\nglobalThis.init = initPwaLifecycle;', context);
   context.init(() => {}, async () => { throw new Error('storage error'); });

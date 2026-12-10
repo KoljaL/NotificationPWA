@@ -1,5 +1,18 @@
 const apiUrl = (path) => new URL(`../api/${path}`, import.meta.url);
 
+async function request(path, options) {
+  const method = options?.method || 'GET';
+  console.info('API-Anfrage:', method, path);
+  try {
+    const response = await fetch(apiUrl(path), options);
+    console[response.ok ? 'info' : 'warn']('API-Antwort:', method, path, response.status);
+    return response;
+  } catch (error) {
+    console.error('API-Netzwerkfehler:', method, path, error);
+    throw error;
+  }
+}
+
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -80,7 +93,7 @@ export async function getActivePushSubscription() {
 }
 
 async function fetchVapidPublicKey() {
-  const res = await fetch(apiUrl('vapid-public-key'));
+  const res = await request('vapid-public-key');
   if (!res.ok) {
     throw new Error('VAPID-Schlüssel konnte nicht vom Server geladen werden.');
   }
@@ -100,7 +113,9 @@ export async function ensurePushSubscription() {
     throw new Error(caps.reason);
   }
 
+  console.info('Benachrichtigungserlaubnis wird angefragt');
   const permResult = await Notification.requestPermission();
+  console.info('Benachrichtigungserlaubnis:', permResult);
   if (permResult !== 'granted') {
     throw new Error(
       permResult === 'denied'
@@ -113,6 +128,7 @@ export async function ensurePushSubscription() {
   let subscription = await reg.pushManager.getSubscription();
 
   if (!subscription) {
+    console.info('Neues Push-Abonnement wird erstellt');
     const publicKey = await fetchVapidPublicKey();
     subscription = await reg.pushManager.subscribe({
       userVisibleOnly: true,
@@ -120,11 +136,12 @@ export async function ensurePushSubscription() {
     });
   }
 
+  console.info('Push-Abonnement verfügbar');
   return subscription.toJSON();
 }
 
 export async function syncDeviceWithServer(identity, config, subscriptionJson) {
-  const res = await fetch(apiUrl('device'), {
+  const res = await request('device', {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
@@ -149,7 +166,7 @@ export async function syncDeviceWithServer(identity, config, subscriptionJson) {
 }
 
 export async function fetchDeviceTriggers(identity) {
-  const res = await fetch(apiUrl('device/triggers'), {
+  const res = await request('device/triggers', {
     headers: {
       Authorization: `Bearer ${identity.device_secret}`,
       'X-Device-Id': identity.device_id,
@@ -168,7 +185,7 @@ export async function fetchDeviceTriggers(identity) {
 }
 
 export async function deleteDeviceFromServer(identity) {
-  const res = await fetch(apiUrl('device'), {
+  const res = await request('device', {
     method: 'DELETE',
     headers: {
       'Content-Type': 'application/json',
@@ -183,15 +200,16 @@ export async function deleteDeviceFromServer(identity) {
     throw new Error(data.error || 'Gerät konnte nicht vom Backend entfernt werden.');
   }
 
-  const sub = await getActivePushSubscription().catch(() => null);
+  const sub = await getActivePushSubscription();
   if (sub) {
-    await sub.unsubscribe().catch(() => false);
+    const removed = await sub.unsubscribe();
+    console.info('Push-Abonnement abgemeldet:', removed);
   }
   return true;
 }
 
 export async function fetchSchedulePreview(config) {
-  const res = await fetch(apiUrl('schedule-preview'), {
+  const res = await request('schedule-preview', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -210,7 +228,7 @@ export async function fetchSchedulePreview(config) {
 }
 
 export async function sendTestPush(identity) {
-  const res = await fetch(apiUrl('device/test-push'), {
+  const res = await request('device/test-push', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

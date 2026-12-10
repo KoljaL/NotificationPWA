@@ -1,6 +1,6 @@
 {
   "name": "koljal/notification-pwa-backend",
-  "description": "ALL-INKL PHP Web-Push Backend für ImpulsLog PWA (Konzept-PoC.md)",
+  "description": "ALL-INKL PHP Web-Push Backend für NotificationPWA (Konzept-PoC.md)",
   "type": "project",
   "require": {
     "php": ">=8.1",

@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "ImpulsLog – Push-Erinnerungen",
-  "short_name": "ImpulsLog",
+  "name": "NotificationPWA – Push-Erinnerungen",
+  "short_name": "NotificationPWA",
   "description": "Datenschutzfreundliche PWA für zufällig im Tagesfenster verteilte Web-Push-Erinnerungen und lokale Formularerfassung in IndexedDB.",
   "start_url": "./",
   "scope": "./",

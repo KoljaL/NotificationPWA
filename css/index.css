@@ -17,6 +17,32 @@ a { color: inherit; text-decoration: none; }
 input, textarea, select { width: 100%; }
 svg { display: block; }
 
+#diagnostics {
+  position: fixed;
+  z-index: 60;
+  right: 0.5rem;
+  bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  max-width: calc(100vw - 1rem);
+  border: 1px solid #94a3b8;
+  border-radius: 0.75rem;
+  background: #0f172a;
+  color: #f8fafc;
+  box-shadow: 0 4px 16px #0f172a33;
+  font-size: 0.8125rem;
+}
+#diagnostics[open] { width: 44rem; }
+#diagnostics summary { padding: 0.875rem; cursor: pointer; min-height: 44px; }
+.diagnostics-content { padding: 0 0.875rem 0.875rem; max-height: 60vh; overflow: auto; }
+#diagnostics button { min-height: 44px; padding: 0.5rem 0.75rem; border-radius: 0.5rem; }
+#diagnostics pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.75rem; }
+#diagnostics [data-log-status] { color: #fda4af; }
+@media (min-width: 768px) {
+  #diagnostics { bottom: 1rem; }
+}
+@media (max-width: 420px) {
+  header .layout-gap-eight { gap: 0.5rem; }
+}
+
 :focus-visible {
   outline: 3px solid rgba(37, 99, 235, 0.45);
   outline-offset: 2px;
@@ -56,6 +82,7 @@ svg { display: block; }
 .layout-gap-x { column-gap: 0.5rem; }
 .layout-gap-y { row-gap: 0.25rem; }
 .display-block { display: block; }
+.hidden { display: none; }
 .position-fixed { position: fixed; }
 .position-sticky { position: sticky; }
 .position-inset { inset: 0; }

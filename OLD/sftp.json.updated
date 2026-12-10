@@ -1,5 +1,5 @@
 {
-  "name": "ImpulsLog Webroot",
+  "name": "NotificationPWA Webroot",
   "context": ".",
   "protocol": "ftp",
   "host": "<FTP host>",

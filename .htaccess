@@ -1,4 +1,4 @@
-# Apache-Konfiguration für ImpulsLog PWA
+# Apache-Konfiguration für NotificationPWA
 <IfModule mod_rewrite.c>
     RewriteEngine On
 

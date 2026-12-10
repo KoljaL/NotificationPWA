@@ -56,6 +56,7 @@ const state = {
 let bannerTimer = null;
 
 function setBanner(type, message) {
+  console[type === 'error' ? 'error' : 'info'](message);
   state.banner = { type, message };
   if (bannerTimer) clearTimeout(bannerTimer);
   render();
@@ -66,6 +67,7 @@ function setBanner(type, message) {
 }
 
 async function handlePushOpenForm() {
+  console.info('Push-Aufruf: Entwurf zurücksetzen und Formular öffnen');
   try {
     state.draft = await clearDraft();
     state.pushArrivalNote =
@@ -629,7 +631,7 @@ function renderIOSGuideModal() {
         <p class="space-top-two type-body text-secondary type-relaxed">
           1. Tippe in der Safari-Symbolleiste auf <strong>Teilen</strong>.<br />
           2. Wähle <strong>Zum Home-Bildschirm</strong>.<br />
-          3. Öffne ImpulsLog vom Home-Bildschirm, um Web-Push zu aktivieren.
+          3. Öffne NotificationPWA vom Home-Bildschirm, um Web-Push zu aktivieren.
         </p>
         <button
           type="button"
@@ -709,7 +711,7 @@ function render() {
     <div class="page-min-height layout-flex layout-column">
       <header class="position-sticky position-top-zero layer-header header-height md-nav-height surface-header backdrop-medium border-bottom border-light">
         <div class="layout-wide layout-centered height-full space-x-four sm-space-x-six layout-flex align-center justify-between layout-gap-eight">
-          <a href="./" data-action="go-form" class="type-large type-bold type-tight text-heading text-nowrap no-shrink">ImpulsLog</a>
+          <a href="./" data-action="go-form" class="type-large type-bold type-tight text-heading text-nowrap no-shrink">NotificationPWA</a>
           <nav class="hidden md-layout-flex align-center layout-gap-six" aria-label="Hauptnavigation">
             ${desktopNavHtml}
           </nav>
@@ -823,6 +825,7 @@ function setupEventListeners() {
     const target = e.target.closest('[data-action]');
     if (!target) return;
     const action = target.getAttribute('data-action');
+    console.debug('Benutzeraktion:', action, target.getAttribute('data-tab') || '');
 
     if (action === 'nav-tab') {
       state.activeTab = target.getAttribute('data-tab') || 'form';
@@ -901,6 +904,7 @@ function setupEventListeners() {
       const id = target.getAttribute('data-id');
       if (id) {
         await deleteEntry(id);
+        console.info('Lokaler Check-in gelöscht');
         state.entries = await listEntries();
         render();
       }
@@ -914,7 +918,7 @@ function setupEventListeners() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `impulslog-export-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `notificationpwa-export-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -1063,11 +1067,14 @@ function setupEventListeners() {
 }
 
 async function bootstrap() {
+  console.info('Lokale Gerätedaten, Konfiguration und Einträge laden');
   state.identity = await ensureDeviceIdentity();
   state.config = await getScheduleConfig();
   state.draft = await getDraft();
   state.entries = await listEntries();
   state.capabilities = detectPushCapabilities();
+  console.info('Lokale Daten geladen', { entries: state.entries.length, push_enabled: state.config.push_enabled });
+  console.info('Push-Fähigkeiten:', state.capabilities);
 
   initPwaLifecycle(handlePushOpenForm, waitForDraftWrites);
   subscribePwaState((pwaState) => {
@@ -1089,6 +1096,7 @@ async function bootstrap() {
     try {
       const sub = await getActivePushSubscription();
       if (sub) {
+        console.info('Push-Synchronisierung beim Start');
         const remote = await fetchDeviceTriggers(state.identity);
         if (remote) {
           state.triggers = remote.triggers || [];
@@ -1097,6 +1105,7 @@ async function bootstrap() {
             planned_count: remote.device?.planned_count ?? state.config.planned_count,
           });
         } else {
+          console.info('Gerät auf dem Server nicht gefunden: erneute Registrierung');
           // Re-register ephemeral backend state if server restarted
           const res = await syncDeviceWithServer(
             state.identity,
@@ -1105,14 +1114,17 @@ async function bootstrap() {
           );
           state.triggers = res.triggers || [];
         }
+      } else {
+        console.warn('Push lokal aktiviert, aber kein Browser-Abonnement vorhanden');
       }
-    } catch {
-      // Offline or server unavailable; local app remains operational
+    } catch (error) {
+      console.warn('Push-Synchronisierung beim Start fehlgeschlagen; lokale App bleibt verfügbar:', error);
     }
   }
 
   setupEventListeners();
   render();
+  console.info('App bereit');
 }
 
 void bootstrap();

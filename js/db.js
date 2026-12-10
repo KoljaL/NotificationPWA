@@ -1,3 +1,4 @@
+// Keep the storage identifier so existing NotificationPWA installations retain their data.
 const DB_NAME = 'impulslog-db';
 const DB_VERSION = 1;
 let draftWrite = Promise.resolve();

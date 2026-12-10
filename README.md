@@ -1,6 +1,6 @@
-# ImpulsLog benutzen
+# NotificationPWA benutzen
 
-ImpulsLog ist eine Web-App für kurze Check-ins und zeitgesteuerte
+NotificationPWA ist eine Web-App für kurze Check-ins und zeitgesteuerte
 Push-Erinnerungen. Die Check-ins und Entwürfe bleiben lokal auf dem
 verwendeten Gerät. Das Backend erhält keine Formularinhalte.
 
@@ -9,7 +9,7 @@ ihre Aufgaben, Einsatzzeitpunkte und Abhängigkeiten.
 
 ## Auf Android mit Firefox Mobile starten
 
-1. Öffne die ImpulsLog-Adresse in **Firefox für Android**. Push funktioniert
+1. Öffne die NotificationPWA-Adresse in **Firefox für Android**. Push funktioniert
    nur über eine sichere HTTPS-Verbindung (oder lokal auf `localhost`).
 2. Öffne den Tab **Gerät** und prüfe unter **Gerät & Systemprüfung**, ob
    Firefox die benötigten Push- und Benachrichtigungsfunktionen unterstützt.
@@ -22,10 +22,10 @@ ihre Aufgaben, Einsatzzeitpunkte und Abhängigkeiten.
 5. Die App zeigt an, wie viele Erinnerungen tatsächlich geplant wurden.
    Tippe auf **Test-Push**, um die Zustellung gleich auszuprobieren.
 
-### Muss ich ImpulsLog installieren?
+### Muss ich NotificationPWA installieren?
 
 Nein. Auf Android kann Push in Firefox auch im normalen Browser-Tab verwendet
-werden. Eine Installation ist optional und dient vor allem dazu, ImpulsLog
+werden. Eine Installation ist optional und dient vor allem dazu, NotificationPWA
 wie eine App vom Startbildschirm zu öffnen. Falls Firefox die Option anbietet,
 öffne das Firefox-Menü und wähle **Installieren** oder **Zum Startbildschirm
 hinzufügen**; die Bezeichnung hängt von der Firefox-Version ab.
@@ -92,10 +92,46 @@ Die Formularfunktion bleibt auch ohne Push-Erlaubnis verfügbar. Wenn die App
 offline ist, können Check-ins weiterhin lokal gespeichert werden; Zeitplan
 und Push benötigen eine Verbindung.
 
+## Diagnoseprotokoll auf dem Handy
+
+Unten rechts ist **Diagnose · v5** auf jeder Ansicht erreichbar, auch wenn
+der App-Start scheitert. Antippen öffnet die Konsolenausgaben mit
+UTC-Zeitstempel, App-Version, Quelle (App/Service Worker) und Log-Level.
+Erfasst werden unter anderem `console.log`, `info`, `warn`, `error`, `debug`,
+Objekte, Assertions, Zähler und Timer sowie unbehandelte JavaScript-Fehler.
+Die normale Entwicklerkonsole funktioniert unverändert weiter.
+Browserinterne Meldungen, PHP-Serverlogs und Meldungen vor dem Laden des
+Diagnoseskripts sind keine JavaScript-Konsolenaufrufe der App und werden
+nicht erfasst.
+
+Zusätzliche Meldungen zeigen App-Start, Benutzeraktionen, API-Pfade und
+HTTP-Status, Push-Berechtigung, Abonnement, Netzwerkwechsel und
+Service-Worker-Updates. Dabei werden keine Formularinhalte, Bearer-Secrets
+oder Push-Abonnements gezielt protokolliert. Bekannte sensible Objektschlüssel
+werden maskiert; frei formulierte Konsolentexte können trotzdem sensible
+Inhalte enthalten. Einen Export deshalb vor dem Teilen prüfen.
+
+- Die Einträge bleiben über Neustarts und App-Updates im `localStorage`
+  (`notificationpwa-logs`) erhalten. Jede Meldung behält ihre damalige Version.
+- Der Service Worker hat keinen Zugriff auf `localStorage`. Er puffert seine
+  Meldungen in IndexedDB (`notificationpwa-diagnostics`). Eine geöffnete App
+  übernimmt sie laufend, andernfalls beim nächsten Start oder Sichtbarwerden.
+- **Logs exportieren (JSON)** lädt das gesamte Protokoll einschließlich
+  Metadaten herunter. **Logs löschen** entfernt nach Bestätigung das lokale
+  Protokoll und den Worker-Puffer, nicht die Check-ins oder den Zeitplan.
+  Neue Ereignisse werden danach wieder protokolliert.
+- Es gibt keine automatische Kürzung. Bei vollem oder gesperrtem Speicher
+  erscheint ein Fehler im Diagnosebereich; noch im Arbeitsspeicher vorhandene
+  Einträge lassen sich exportieren. Regelmäßig exportieren und löschen.
+
+Die Diagnose bleibt lokal und wird nicht automatisch an das Backend gesendet.
+
 ## Deployment und App-Updates
 
 Bei jedem Deployment mit Änderungen an App-Ressourcen die Version in
-`CACHE_NAME` in `sw.js` erhöhen und alle Dateien möglichst atomar hochladen.
+`CACHE_NAME` in [sw.js](sw.js) und `VERSION` in
+[js/diagnostics.js](js/diagnostics.js) gemeinsam erhöhen (aktuell `v5`)
+und alle Dateien möglichst atomar hochladen.
 Der Browser erkennt ein Update nur, wenn sich der Service Worker selbst
 ändert. Die Apache-Konfiguration in `.htaccess` sorgt mit aktiviertem
 `mod_headers` dafür, dass App-Dateien beim Server revalidiert werden; auf
@@ -133,3 +169,28 @@ Online-Gelegenheit. Ein fehlgeschlagenes Vorladen verhindert die Aktivierung
 der neuen Version; die bisherige Version bleibt aktiv.
 Bereits vor Einführung dieser Updatefunktion geöffnete Tabs müssen zunächst
 neu geladen werden, damit auch sie die regelmäßigen Updateprüfungen ausführen.
+
+Die technische Browser-Datenbankkennung `impulslog-db` bleibt bewusst
+unverändert, damit vorhandene Check-ins und die Geräteidentität erhalten
+bleiben. Alte App-Shell-Caches desselben Scopes werden beim Worker-Update
+entfernt.
+
+### Bestehende Serverdatenbank umbenennen
+
+Die Serverdatenbank heißt jetzt `api/data.sqlite/notificationpwa.sqlite`.
+Bei einer Neuinstallation wird sie automatisch angelegt. Bei vorhandenen
+Serverdaten vor dem Einsatz der neuen [Konfiguration](api/config.php):
+
+1. API-Zugriffe und Versand-Cronjob stoppen und alle Datenbankverbindungen
+   schließen.
+2. Die bestehende Datenbank samt eventuell vorhandenen `-wal`- und
+   `-shm`-Dateien im gestoppten Zustand sichern.
+3. Im Verzeichnis `api/data.sqlite/` die Datei `impulslog.sqlite` in
+   `notificationpwa.sqlite` umbenennen. Falls noch `impulslog.sqlite-wal`
+   oder `impulslog.sqlite-shm` vorhanden sind, diese ebenfalls in
+   `notificationpwa.sqlite-wal` beziehungsweise `notificationpwa.sqlite-shm`
+   umbenennen. Eine bereits vorhandene Zieldatei nicht überschreiben.
+4. Die neue Konfiguration bereitstellen und API sowie Cronjob wieder starten.
+
+Ohne diese Umbenennung würde SQLite eine neue, leere Datenbank verwenden;
+bestehende Geräte und Zeitpläne wären darin nicht enthalten.

@@ -82,7 +82,7 @@ $webPush->setReuseVAPIDHeaders(true);
 $payload = json_encode([
     'title' => 'Kurze Erinnerung',
     'body' => 'Zeit für einen kurzen Eintrag in deinem Formular.',
-    'tag' => 'impulslog-reminder',
+    'tag' => 'notificationpwa-reminder',
     'url' => '?from=push',
 ], JSON_UNESCAPED_UNICODE);
 

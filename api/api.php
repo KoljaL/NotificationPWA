@@ -377,7 +377,7 @@ try {
         $payload = json_encode([
             'title' => 'Kurze Erinnerung',
             'body' => 'Zeit für einen kurzen Eintrag in deinem Formular.',
-            'tag' => 'impulslog-reminder',
+            'tag' => 'notificationpwa-reminder',
             'url' => '?from=push',
         ], JSON_UNESCAPED_UNICODE);
 
@@ -408,6 +408,6 @@ try {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    error_log('ImpulsLog API error: ' . $e->getMessage());
+    error_log('NotificationPWA API error: ' . $e->getMessage());
     json_response(500, ['error' => 'Interner Serverfehler']);
 }

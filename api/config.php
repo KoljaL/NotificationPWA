@@ -26,7 +26,7 @@ if (is_file($secretsFile)) {
 }
 
 // Pfad zur SQLite-Datenbank (nicht öffentlich über HTTP erreichbar)
-define('DB_PATH', __DIR__ . '/data.sqlite/impulslog.sqlite');
+define('DB_PATH', __DIR__ . '/data.sqlite/notificationpwa.sqlite');
 
 // VAPID-Schlüssel für Web Push (mit minishlink/web-push VAPID::createVapidKeys() erzeugen)
 define('VAPID_SUBJECT', getenv('VAPID_SUBJECT') ?: 'mailto:admin@example.com');

@@ -1,12 +1,12 @@
-# ImpulsLog: Dateien, Aufgaben und Abhängigkeiten
+# NotificationPWA: Dateien, Aufgaben und Abhängigkeiten
 
 ## Einleitung
 
-Diese Dokumentation erklärt die Dateien, die ImpulsLog für den Betrieb benötigt:
+Diese Dokumentation erklärt die Dateien, die NotificationPWA für den Betrieb benötigt:
 **Was macht die Datei? Wann wird sie verwendet? Wovon hängt sie ab?**
 Sie beschreibt den tatsächlich vorhandenen Code, nicht nur das ursprüngliche Konzept.
 
-ImpulsLog besteht aus drei Teilen:
+NotificationPWA besteht aus drei Teilen:
 
 1. **Browser-App:** Oberfläche, lokale Check-ins und Entwürfe.
 2. **PHP-Backend:** Geräteverwaltung und Planung zufälliger Erinnerungszeitpunkte.
@@ -34,6 +34,7 @@ NotificationPWA/
 |   `-- index.css                    Gestaltung der Oberfläche
 |-- js/
 |   |-- main.js                      App-Start, Darstellung und Benutzeraktionen
+|   |-- diagnostics.js               Konsolenprotokoll, Speicherung, Export und Löschen
 |   |-- db.js                        Lokale Daten in IndexedDB
 |   |-- push.js                      Browser-Push und HTTP-Zugriffe auf die API
 |   |-- pwa.js                       Installation, Service Worker und Updates
@@ -61,9 +62,9 @@ NotificationPWA/
 |   |   |-- composer/               Generierter Autoloader und Paketmetadaten
 |   |   `-- ...                     Fremdbibliotheken, siehe Abschnitt 5
 |   `-- data.sqlite/                Bei Bedarf erzeugtes Datenverzeichnis
-|       |-- impulslog.sqlite        Erzeugte Serverdatenbank
-|       |-- impulslog.sqlite-wal    Temporäre SQLite-WAL-Datei, falls vorhanden
-|       `-- impulslog.sqlite-shm    Temporäre SQLite-Speicherkoordination
+|       |-- notificationpwa.sqlite      Erzeugte Serverdatenbank
+|       |-- notificationpwa.sqlite-wal  Temporäre SQLite-WAL-Datei, falls vorhanden
+|       `-- notificationpwa.sqlite-shm  Temporäre SQLite-Speicherkoordination
 |-- app/
 |   `-- data.sqlite/
 |       `-- .htaccess               Schutz eines aktuell nicht genutzten Pfads
@@ -83,9 +84,28 @@ Außerhalb des Projekts:
 - **Wann:** Bei einem normalen Seitenaufruf oder Reload; offline kann der
   Service Worker eine zuvor gespeicherte Fassung liefern.
 - **Abhängigkeiten:** [css/index.css](css/index.css), [js/main.js](js/main.js),
+  [js/diagnostics.js](js/diagnostics.js),
   [manifest.webmanifest](manifest.webmanifest), [img/icon.svg](img/icon.svg)
   und [img/apple-touch-icon.png](img/apple-touch-icon.png).
   Die eigentliche Oberfläche entsteht erst durch JavaScript.
+  Das unabhängige Diagnosepanel ist bereits im HTML vorhanden.
+
+### [js/diagnostics.js](js/diagnostics.js)
+
+- **Aufgabe:** Erfasst Konsolenaufrufe und unbehandelte Fehler mit UTC-Zeit,
+  Version, Quelle und Level, ohne die normale Konsole zu unterdrücken.
+  Stellt das mobile Diagnosepanel mit JSON-Export und bestätigtem Löschen bereit.
+- **Wann:** Als klassisches Skript vor dem App-Modul und über `importScripts`
+  beim Worker-Start; unabhängig vom erfolgreichen App-Bootstrap.
+- **Speicherung:** Browserlogs liegen in `localStorage` unter
+  `notificationpwa-logs`. Workerlogs werden zunächst im IndexedDB-Puffer
+  `notificationpwa-diagnostics` gespeichert und erst nach erfolgreicher
+  Übernahme ins `localStorage` aus dem Puffer entfernt.
+- **Datenschutz:** Keine automatische Übertragung; bekannte sensible
+  Objektschlüssel werden maskiert. Freitext-Logs vor dem Teilen prüfen.
+  Speicherfehler werden sichtbar gemeldet, es gibt keine automatische Kürzung.
+- **Versionierung:** `VERSION` gemeinsam mit der Cache-Version in
+  [sw.js](sw.js) erhöhen. Bestehende Einträge behalten ihre ursprüngliche Version.
 
 ### [css/index.css](css/index.css)
 
@@ -116,7 +136,8 @@ Außerhalb des Projekts:
 
 ### [js/db.js](js/db.js)
 
-- **Aufgabe:** Verwaltet die Browserdatenbank `impulslog-db` mit den Stores
+- **Aufgabe:** Verwaltet die Browserdatenbank `impulslog-db` (unveränderte
+  Kompatibilitätskennung, damit vorhandene Daten erhalten bleiben) mit den Stores
   `identity`, `config`, `draft` und `entries`. Erzeugt Geräte-ID und
   Geräte-Secret, speichert Zeitplaneinstellungen, Entwürfe und Check-ins.
 - **Wann:** Beim App-Start sowie beim Bearbeiten, Speichern, Lesen und Löschen
@@ -197,6 +218,7 @@ Außerhalb des Projekts:
     Aktion; sonst wird parallel zur Updateprüfung ein App-Fenster fokussiert
     oder neu geöffnet.
 - **Abhängigkeiten:** Registrierung aus [js/pwa.js](js/pwa.js), Cache Storage,
+  [js/diagnostics.js](js/diagnostics.js) für lokale Worker-Protokolle,
   Clients- und Notification-APIs sowie alle Dateien aus `SHELL_ASSETS`.
   Diese Liste umfasst die HTML-, CSS-, JavaScript-, Manifest- und Bilddateien
   des Browserteils, aber weder PHP-Dateien noch die Serverdatenbank.
@@ -208,7 +230,8 @@ Außerhalb des Projekts:
   Browserunterstützung und Hintergrundlaufzeit begrenzen sie. Ein alter Worker
   führt diese zusätzlichen Prüfungen erst nach seinem ersten regulären Update aus.
 - **Deployment:** Bei Änderungen an App-Ressourcen die Cache-Version im Worker
-  erhöhen und zusammengehörige Dateien möglichst atomar veröffentlichen.
+  und die Diagnoseversion gemeinsam erhöhen und zusammengehörige Dateien
+  möglichst atomar veröffentlichen.
 
 ### Bilddateien
 
@@ -339,18 +362,20 @@ einer neuen Service-Worker-Version verhindern.
 
 ### Serverdatenbank und SQLite-Begleitdateien
 
-Der konfigurierte Pfad ist `api/data.sqlite/impulslog.sqlite`.
+Der konfigurierte Pfad ist `api/data.sqlite/notificationpwa.sqlite`.
 
 | Datei | Aufgabe | Wann / Abhängigkeiten |
 |---|---|---|
-| `api/data.sqlite/impulslog.sqlite` | Dauerhafte Geräte-, Abonnement- und Termindaten; keine Check-in-Inhalte. | Wird durch [api/lib/db.php](api/lib/db.php) beim ersten Datenbankzugriff angelegt beziehungsweise geöffnet. |
-| `api/data.sqlite/impulslog.sqlite-wal` | Write-Ahead-Log für noch nicht in die Hauptdatei übertragene Änderungen. | Wird bei Bedarf durch SQLite im WAL-Modus verwaltet. |
-| `api/data.sqlite/impulslog.sqlite-shm` | Koordination des gemeinsam verwendeten WAL-Zustands. | Kann bei Zugriffen im WAL-Modus entstehen; wird durch SQLite verwaltet. |
+| `api/data.sqlite/notificationpwa.sqlite` | Dauerhafte Geräte-, Abonnement- und Termindaten; keine Check-in-Inhalte. | Wird durch [api/lib/db.php](api/lib/db.php) beim ersten Datenbankzugriff angelegt beziehungsweise geöffnet. |
+| `api/data.sqlite/notificationpwa.sqlite-wal` | Write-Ahead-Log für noch nicht in die Hauptdatei übertragene Änderungen. | Wird bei Bedarf durch SQLite im WAL-Modus verwaltet. |
+| `api/data.sqlite/notificationpwa.sqlite-shm` | Koordination des gemeinsam verwendeten WAL-Zustands. | Kann bei Zugriffen im WAL-Modus entstehen; wird durch SQLite verwaltet. |
 
 Das Verzeichnis ist im bereitgestellten Ausgangsbaum noch nicht vorhanden;
 der Code legt es bei Bedarf an. Haupt- und Begleitdateien nicht unkoordiniert
 während laufender Schreibzugriffe löschen oder als vermeintlich vollständiges
 Backup einzeln kopieren.
+Für bestehende Installationen ist die [Umbenennung beim Deployment](README.md#bestehende-serverdatenbank-umbenennen)
+beschrieben.
 
 **Pfadabgrenzung:** [app/data.sqlite/](app/data.sqlite/) ist ein anderer
 Pfad und wird von der aktuellen `DB_PATH`-Konfiguration nicht verwendet.
@@ -438,7 +463,7 @@ bei einer einzelnen Nachricht tatsächlich verwendet.
 | [symfony/polyfill-php80](api/vendor/symfony/polyfill-php80/) | Ergänzt gegebenenfalls fehlende PHP-8.0-Funktionen. | Bootstrap beim Autoload-Start; auf neuerem PHP meist keine Ersatzfunktion nötig. |
 | [symfony/polyfill-php82](api/vendor/symfony/polyfill-php82/) | Ergänzt gegebenenfalls fehlende PHP-8.2-Funktionen. | Bootstrap beim Autoload-Start; hebt die tatsächliche PHP-Mindestversion anderer Pakete nicht auf. |
 | [web-token/jwt-library](api/vendor/web-token/jwt-library/) | JOSE-/JWT-Verarbeitung, insbesondere für die VAPID-Signierung. | Beim Push; nutzt Math, Clock, PKI Framework, Deprecation Contracts und die beiden folgenden Algorithmuspakete. |
-| [web-token/jwt-rsa15](api/vendor/web-token/jwt-rsa15/) | Bietet den RSA1_5-Algorithmus des JWT-Frameworks an. | Installierte transitive Abhängigkeit der JWT-Bibliothek; keine Aussage, dass ImpulsLog diesen Algorithmus verwendet. Hängt selbst von der JWT-Bibliothek ab. |
+| [web-token/jwt-rsa15](api/vendor/web-token/jwt-rsa15/) | Bietet den RSA1_5-Algorithmus des JWT-Frameworks an. | Installierte transitive Abhängigkeit der JWT-Bibliothek; keine Aussage, dass NotificationPWA diesen Algorithmus verwendet. Hängt selbst von der JWT-Bibliothek ab. |
 | [web-token/jwt-unsecured](api/vendor/web-token/jwt-unsecured/) | Bietet unsignierte JWS mit Algorithmus `none` an. | Installierte transitive Abhängigkeit, nicht die VAPID-Signierung der App. Hängt selbst von der JWT-Bibliothek ab. |
 
 Paketinterne Tests, Beispiele, Changelogs, Build-Konfigurationen und temporäre
