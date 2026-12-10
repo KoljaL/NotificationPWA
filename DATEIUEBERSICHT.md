@@ -65,9 +65,6 @@ NotificationPWA/
 |       |-- notificationpwa.sqlite      Erzeugte Serverdatenbank
 |       |-- notificationpwa.sqlite-wal  Temporäre SQLite-WAL-Datei, falls vorhanden
 |       `-- notificationpwa.sqlite-shm  Temporäre SQLite-Speicherkoordination
-|-- app/
-|   `-- data.sqlite/
-|       `-- .htaccess               Schutz eines aktuell nicht genutzten Pfads
 |-- router.php                       Router für den lokalen PHP-Testserver
 `-- notification-secrets.env         Lokale Secrets-Datei; nicht automatisch geladen
 
@@ -377,12 +374,8 @@ Backup einzeln kopieren.
 Für bestehende Installationen ist die [Umbenennung beim Deployment](README.md#bestehende-serverdatenbank-umbenennen)
 beschrieben.
 
-**Pfadabgrenzung:** [app/data.sqlite/](app/data.sqlite/) ist ein anderer
-Pfad und wird von der aktuellen `DB_PATH`-Konfiguration nicht verwendet.
-Die darin vorhandene [.htaccess](app/data.sqlite/.htaccess) verweigert unter
-Apache HTTP-Zugriffe auf diesen Ordner, schützt aber nicht automatisch
-das tatsächliche Datenverzeichnis unter `api/`.
-Für dieses enthält die zentrale [.htaccess](.htaccess) eine eigene Sperrregel.
+**Zugriffsschutz:** Die zentrale [.htaccess](.htaccess) enthält eine
+Sperrregel für das Datenverzeichnis `api/data.sqlite/`.
 
 ### Secrets-Dateien
 
@@ -498,7 +491,6 @@ der laufenden App geladen:
 | [.gitignore](.gitignore) | Regeln für Git, damit unter anderem Secrets und SQLite-Laufzeitdateien nicht versioniert werden. Kein HTTP-Zugriffsschutz. |
 | [.vscode/](.vscode/) | Lokale Editor-/Übertragungskonfiguration; für die App nicht erforderlich. |
 | [OLD/](OLD/) | Archivierte Konzepte und frühere Dateien; vom aktuellen Einstiegspunkt nicht verwendet. |
-| [app/data.sqlite/.htaccess](app/data.sqlite/.htaccess) | Apache-Zugriffsschutz für einen aktuell nicht als Datenbankpfad konfigurierten Ordner. |
 
 ## 7. Zusammenspiel im zeitlichen Ablauf
 

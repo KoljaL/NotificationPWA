@@ -16,10 +16,6 @@ api/data.sqlite/*.sqlite
 api/data.sqlite/*.sqlite-*
 api/data.sqlite/*.db
 api/data.sqlite/*.db-*
-app/data.sqlite/*.sqlite
-app/data.sqlite/*.sqlite-*
-app/data.sqlite/*.db
-app/data.sqlite/*.db-*
 
 # Betriebssystem- und temporäre Dateien
 .DS_Store
